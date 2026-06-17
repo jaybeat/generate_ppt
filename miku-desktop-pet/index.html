@@ -1,0 +1,2301 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=1920">
+<title>Miku · AI 桌面宠物</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;700&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg: #0a0a0f;
+  --surface: #12121a;
+  --surface2: #1a1a28;
+  --text: #e8d5a3;
+  --text-dim: #9d8f78;
+  --miku: #00d4aa;
+  --miku-dim: #00a88a;
+  --amber: #fbbf24;
+  --cyberblue: #7dd3fc;
+  --violet: #a78bfa;
+  --green: #34d399;
+  --pink: #f472b6;
+  --border: rgba(0,212,170,0.2);
+  --border-bright: rgba(0,212,170,0.5);
+}
+
+body {
+  background: #000;
+  font-family: 'Noto Sans SC', sans-serif;
+  overflow: hidden;
+  width: 1920px;
+  height: 1080px;
+}
+
+.slide {
+  width: 1920px;
+  height: 1080px;
+  display: none;
+  position: relative;
+  overflow: hidden;
+  background: var(--bg);
+  flex-direction: column;
+}
+.slide.active { display: flex; }
+
+.slide::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    0deg, transparent, transparent 2px,
+    rgba(0,212,170,0.03) 2px, rgba(0,212,170,0.03) 4px
+  );
+  pointer-events: none;
+  z-index: 100;
+}
+
+/* Page counter */
+#page-counter {
+  position: fixed;
+  bottom: 36px;
+  right: 56px;
+  font-family: 'Courier New', monospace;
+  font-size: 18px;
+  color: var(--miku-dim);
+  letter-spacing: 3px;
+  z-index: 999;
+}
+
+/* ─── Shared layout helpers ─── */
+.centered { align-items: center; justify-content: center; }
+.col { flex-direction: column; }
+
+.tag {
+  display: inline-block;
+  font-family: 'Courier New', monospace;
+  font-size: 13px;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--miku);
+  border: 1px solid var(--border-bright);
+  padding: 6px 18px;
+  margin-bottom: 32px;
+}
+
+.section-title {
+  font-family: 'Courier New', monospace;
+  font-size: 52px;
+  font-weight: bold;
+  letter-spacing: 4px;
+  text-transform: uppercase;
+  color: var(--miku);
+  text-shadow: 0 0 30px rgba(0,212,170,0.5);
+  margin-bottom: 16px;
+}
+
+.section-sub {
+  font-size: 22px;
+  color: var(--text-dim);
+  letter-spacing: 1px;
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  box-shadow: 0 0 20px rgba(0,212,170,0.08);
+  padding: 40px;
+  border-radius: 4px;
+}
+
+.glow-miku { text-shadow: 0 0 20px var(--miku), 0 0 40px rgba(0,212,170,0.4); }
+.glow-amber { text-shadow: 0 0 20px var(--amber); }
+
+/* ─── SLIDE 01 — Cover ─── */
+#s01 {
+  align-items: center;
+  justify-content: center;
+}
+
+.s01-bg {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 800px 600px at 20% 50%, rgba(0,212,170,0.06) 0%, transparent 70%),
+    radial-gradient(ellipse 600px 400px at 80% 30%, rgba(167,139,250,0.05) 0%, transparent 70%);
+}
+
+.s01-grid {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(0,212,170,0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0,212,170,0.06) 1px, transparent 1px);
+  background-size: 80px 80px;
+}
+
+.s01-content {
+  position: relative;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.s01-eyebrow {
+  font-family: 'Courier New', monospace;
+  font-size: 16px;
+  letter-spacing: 6px;
+  color: var(--miku-dim);
+  text-transform: uppercase;
+  margin-bottom: 40px;
+}
+
+.s01-title {
+  font-family: 'Courier New', monospace;
+  font-size: 120px;
+  font-weight: 900;
+  letter-spacing: 8px;
+  text-transform: uppercase;
+  color: var(--miku);
+  text-shadow: 0 0 60px rgba(0,212,170,0.6), 0 0 120px rgba(0,212,170,0.2);
+  line-height: 1;
+  margin-bottom: 12px;
+}
+
+.s01-subtitle-cn {
+  font-family: 'Courier New', monospace;
+  font-size: 42px;
+  letter-spacing: 4px;
+  color: var(--text);
+  margin-bottom: 32px;
+}
+
+.s01-tagline {
+  font-size: 28px;
+  color: var(--text-dim);
+  letter-spacing: 2px;
+  margin-bottom: 60px;
+}
+
+.s01-meta {
+  display: flex;
+  gap: 40px;
+  align-items: center;
+}
+
+.s01-meta span {
+  font-family: 'Courier New', monospace;
+  font-size: 15px;
+  letter-spacing: 2px;
+  color: var(--text-dim);
+}
+
+.s01-meta .dot {
+  width: 4px; height: 4px;
+  border-radius: 50%;
+  background: var(--miku-dim);
+}
+
+.s01-github {
+  position: absolute;
+  bottom: 60px;
+  right: 80px;
+  font-family: 'Courier New', monospace;
+  font-size: 16px;
+  color: var(--miku-dim);
+  letter-spacing: 1px;
+}
+
+.s01-corner {
+  position: absolute;
+  width: 60px; height: 60px;
+  border-color: var(--miku-dim);
+  border-style: solid;
+}
+.s01-corner.tl { top: 40px; left: 40px; border-width: 2px 0 0 2px; }
+.s01-corner.tr { top: 40px; right: 40px; border-width: 2px 2px 0 0; }
+.s01-corner.bl { bottom: 40px; left: 40px; border-width: 0 0 2px 2px; }
+.s01-corner.br { bottom: 40px; right: 40px; border-width: 0 2px 2px 0; }
+
+/* ─── SLIDE 02 — Pain Points ─── */
+#s02 {
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+}
+
+.s02-stat {
+  text-align: center;
+  margin-bottom: 64px;
+}
+.s02-stat-num {
+  font-family: 'Courier New', monospace;
+  font-size: 96px;
+  font-weight: 900;
+  color: var(--amber);
+  text-shadow: 0 0 40px rgba(251,191,36,0.5);
+  line-height: 1;
+}
+.s02-stat-label {
+  font-size: 22px;
+  color: var(--text-dim);
+  margin-top: 8px;
+  letter-spacing: 1px;
+}
+
+.s02-cards {
+  display: flex;
+  gap: 48px;
+}
+
+.s02-card {
+  width: 520px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  box-shadow: 0 0 24px rgba(0,212,170,0.07);
+  padding: 48px 44px;
+  border-radius: 4px;
+  display: flex;
+  flex-direction: column;
+}
+
+.s02-icon {
+  font-size: 52px;
+  margin-bottom: 24px;
+}
+
+.s02-card-title {
+  font-family: 'Courier New', monospace;
+  font-size: 26px;
+  letter-spacing: 2px;
+  color: var(--miku);
+  margin-bottom: 16px;
+  text-transform: uppercase;
+}
+
+.s02-card-body {
+  font-size: 19px;
+  color: var(--text-dim);
+  line-height: 1.7;
+}
+
+.s02-card-detail {
+  margin-top: 20px;
+  font-family: 'Courier New', monospace;
+  font-size: 14px;
+  color: var(--pink);
+  border-left: 2px solid var(--pink);
+  padding-left: 12px;
+  letter-spacing: 1px;
+}
+
+/* ─── SLIDE 03 — Insight ─── */
+#s03 {
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+}
+
+.s03-bg {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 900px 600px at 50% 50%, rgba(0,212,170,0.05) 0%, transparent 70%);
+}
+
+.s03-quote {
+  position: relative;
+  z-index: 2;
+  text-align: center;
+  margin-bottom: 80px;
+  max-width: 1200px;
+}
+
+.s03-quote-mark {
+  font-size: 120px;
+  color: rgba(0,212,170,0.15);
+  font-family: Georgia, serif;
+  line-height: 0.8;
+  margin-bottom: 16px;
+}
+
+.s03-quote-text {
+  font-size: 52px;
+  color: var(--text);
+  line-height: 1.5;
+  letter-spacing: 2px;
+  font-weight: 700;
+}
+
+.s03-quote-text em {
+  color: var(--miku);
+  font-style: normal;
+  text-shadow: 0 0 30px rgba(0,212,170,0.5);
+}
+
+.s03-compare {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  gap: 32px;
+}
+
+.s03-item {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  padding: 44px 56px;
+  border-radius: 4px;
+  text-align: center;
+  min-width: 380px;
+}
+
+.s03-item.highlight {
+  border-color: var(--miku);
+  box-shadow: 0 0 30px rgba(0,212,170,0.2);
+}
+
+.s03-item-label {
+  font-family: 'Courier New', monospace;
+  font-size: 14px;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  margin-bottom: 16px;
+}
+
+.s03-item.highlight .s03-item-label { color: var(--miku); }
+.s03-item:not(.highlight) .s03-item-label { color: var(--text-dim); }
+
+.s03-item-val {
+  font-size: 24px;
+  color: var(--text);
+  line-height: 1.7;
+}
+.s03-item:not(.highlight) .s03-item-val { color: rgba(157,143,120,0.9); }
+
+/* ─── SLIDE 04 — Demo ─── */
+#s04 {
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  padding: 64px 100px;
+}
+
+.s04-header { text-align: center; margin-bottom: 56px; }
+
+.s04-flow {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  margin-bottom: 60px;
+  width: 100%;
+  max-width: 1600px;
+}
+
+.s04-step {
+  flex: 1;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  padding: 32px 28px;
+  border-radius: 4px;
+  text-align: center;
+  position: relative;
+}
+
+.s04-step-num {
+  font-family: 'Courier New', monospace;
+  font-size: 13px;
+  letter-spacing: 3px;
+  color: var(--miku-dim);
+  margin-bottom: 12px;
+}
+
+.s04-step-icon { font-size: 36px; margin-bottom: 12px; }
+
+.s04-step-title {
+  font-family: 'Courier New', monospace;
+  font-size: 18px;
+  letter-spacing: 2px;
+  color: var(--miku);
+  text-transform: uppercase;
+  margin-bottom: 8px;
+}
+
+.s04-step-desc { font-size: 16px; color: var(--text-dim); line-height: 1.5; }
+
+.s04-arrow {
+  font-size: 28px;
+  color: var(--miku-dim);
+  padding: 0 16px;
+  flex-shrink: 0;
+}
+
+/* Mockup */
+.s04-mockup-wrap {
+  display: flex;
+  gap: 40px;
+  align-items: flex-start;
+  width: 100%;
+  max-width: 1600px;
+}
+
+.s04-mockup {
+  background: rgba(0,212,170,0.06);
+  border: 1px solid var(--border-bright);
+  border-radius: 8px;
+  padding: 20px;
+  width: 380px;
+  box-shadow: 0 0 40px rgba(0,212,170,0.15), inset 0 1px 0 rgba(0,212,170,0.2);
+}
+
+.s04-mockup-title {
+  font-family: 'Courier New', monospace;
+  font-size: 13px;
+  letter-spacing: 3px;
+  color: var(--miku);
+  text-transform: uppercase;
+  margin-bottom: 16px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--border);
+}
+
+.s04-proj {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 14px 16px;
+  margin-bottom: 10px;
+}
+
+.s04-proj-name {
+  font-family: 'Courier New', monospace;
+  font-size: 13px;
+  color: var(--text);
+  letter-spacing: 1px;
+  margin-bottom: 8px;
+  display: flex;
+  justify-content: space-between;
+}
+
+.s04-proj-pct { color: var(--miku); }
+
+.s04-bar-bg {
+  height: 6px;
+  background: rgba(255,255,255,0.07);
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.s04-bar-fill {
+  height: 100%;
+  border-radius: 3px;
+  background: linear-gradient(90deg, var(--miku-dim), var(--miku));
+  box-shadow: 0 0 8px rgba(0,212,170,0.5);
+}
+
+.s04-mockup-label {
+  font-family: 'Courier New', monospace;
+  font-size: 11px;
+  color: var(--text-dim);
+  letter-spacing: 2px;
+  text-align: center;
+  margin-top: 12px;
+  text-transform: uppercase;
+}
+
+.s04-features {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  justify-content: center;
+}
+
+.s04-feat {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  padding: 18px 24px;
+  border-radius: 4px;
+}
+
+.s04-feat-dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  background: var(--miku);
+  box-shadow: 0 0 8px var(--miku);
+  flex-shrink: 0;
+}
+
+.s04-feat-text { font-size: 17px; color: var(--text); }
+
+/* ─── SLIDE 05 — Features ─── */
+#s05 {
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  padding: 60px 100px;
+}
+
+.s05-header { text-align: center; margin-bottom: 52px; }
+
+.s05-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 1fr 1fr;
+  gap: 36px;
+  width: 100%;
+  max-width: 1600px;
+  flex: 1;
+}
+
+.s05-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  box-shadow: 0 0 20px rgba(0,212,170,0.06);
+  padding: 44px 48px;
+  border-radius: 4px;
+  display: flex;
+  flex-direction: column;
+}
+
+.s05-card-icon { font-size: 40px; margin-bottom: 20px; }
+
+.s05-card-title {
+  font-family: 'Courier New', monospace;
+  font-size: 22px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--miku);
+  margin-bottom: 12px;
+}
+
+.s05-card-desc {
+  font-size: 18px;
+  color: var(--text-dim);
+  line-height: 1.6;
+  margin-bottom: 20px;
+}
+
+/* Progress bar demo */
+.s05-progress-demo { display: flex; flex-direction: column; gap: 10px; }
+
+.s05-proj-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.s05-proj-name {
+  font-family: 'Courier New', monospace;
+  font-size: 13px;
+  color: var(--text-dim);
+  width: 140px;
+  flex-shrink: 0;
+  letter-spacing: 1px;
+}
+
+.s05-bar-bg {
+  flex: 1;
+  height: 8px;
+  background: rgba(255,255,255,0.06);
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.s05-bar-fill {
+  height: 100%;
+  border-radius: 4px;
+  background: linear-gradient(90deg, var(--miku-dim), var(--miku));
+  box-shadow: 0 0 6px rgba(0,212,170,0.4);
+}
+
+.s05-pct {
+  font-family: 'Courier New', monospace;
+  font-size: 13px;
+  color: var(--miku);
+  width: 40px;
+  text-align: right;
+}
+
+/* Theme swatches */
+.s05-themes { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 8px; }
+
+.s05-swatch {
+  padding: 6px 16px;
+  border-radius: 3px;
+  font-family: 'Courier New', monospace;
+  font-size: 12px;
+  letter-spacing: 1px;
+  border: 1px solid rgba(255,255,255,0.1);
+}
+
+/* Toast demo */
+.s05-toast {
+  background: var(--surface2);
+  border: 1px solid var(--amber);
+  border-left: 4px solid var(--amber);
+  border-radius: 4px;
+  padding: 14px 18px;
+  margin-top: 8px;
+  box-shadow: 0 0 20px rgba(251,191,36,0.15);
+}
+
+.s05-toast-title {
+  font-family: 'Courier New', monospace;
+  font-size: 14px;
+  color: var(--amber);
+  letter-spacing: 1px;
+  margin-bottom: 4px;
+}
+
+.s05-toast-body { font-size: 15px; color: var(--text); }
+
+/* Settings demo */
+.s05-setting {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 0;
+  border-bottom: 1px solid rgba(255,255,255,0.05);
+}
+
+.s05-setting-label { font-size: 15px; color: var(--text-dim); }
+
+.s05-toggle {
+  width: 40px; height: 22px;
+  border-radius: 11px;
+  background: var(--miku);
+  box-shadow: 0 0 8px rgba(0,212,170,0.4);
+  position: relative;
+}
+
+.s05-toggle::after {
+  content: '';
+  position: absolute;
+  right: 3px; top: 3px;
+  width: 16px; height: 16px;
+  border-radius: 50%;
+  background: white;
+}
+
+/* ─── SLIDE 06 — Tech Architecture ─── */
+#s06 {
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  padding: 60px 100px;
+}
+
+.s06-header { text-align: center; margin-bottom: 48px; }
+
+.s06-arch {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  margin-bottom: 52px;
+  width: 100%;
+  max-width: 1600px;
+}
+
+.s06-node {
+  flex: 1;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 28px 20px;
+  text-align: center;
+}
+
+.s06-node.highlight {
+  border-color: var(--miku);
+  box-shadow: 0 0 24px rgba(0,212,170,0.2);
+}
+
+.s06-node-icon { font-size: 36px; margin-bottom: 10px; }
+
+.s06-node-title {
+  font-family: 'Courier New', monospace;
+  font-size: 16px;
+  letter-spacing: 2px;
+  color: var(--miku);
+  text-transform: uppercase;
+  margin-bottom: 6px;
+}
+
+.s06-node-tech { font-size: 14px; color: var(--text-dim); }
+
+.s06-arrow {
+  font-size: 24px;
+  color: var(--miku-dim);
+  padding: 0 12px;
+  flex-shrink: 0;
+}
+
+/* Comparison table */
+.s06-table {
+  width: 100%;
+  max-width: 1600px;
+  border-collapse: collapse;
+}
+
+.s06-table th {
+  font-family: 'Courier New', monospace;
+  font-size: 15px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  padding: 14px 24px;
+  text-align: left;
+  border-bottom: 2px solid var(--border);
+  color: var(--text-dim);
+}
+
+.s06-table th:first-child { color: var(--miku); }
+
+.s06-table td {
+  padding: 16px 24px;
+  font-size: 18px;
+  border-bottom: 1px solid rgba(255,255,255,0.04);
+}
+
+.s06-table tr:nth-child(1) td { color: var(--text); }
+.s06-table tr:nth-child(2) td { color: var(--text-dim); }
+.s06-table tr:nth-child(3) td { color: var(--text-dim); }
+
+.s06-table td:first-child {
+  font-family: 'Courier New', monospace;
+  font-size: 16px;
+  letter-spacing: 1px;
+}
+
+.s06-table tr:nth-child(1) td:first-child { color: var(--miku); }
+
+.s06-good { color: var(--green) !important; font-weight: bold; }
+.s06-bad { color: var(--pink) !important; }
+
+/* ─── SLIDE 07 — Market ─── */
+#s07 {
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 60px 100px;
+}
+
+.s07-header { text-align: center; margin-bottom: 52px; }
+
+.s07-body {
+  display: flex;
+  gap: 60px;
+  width: 100%;
+  max-width: 1600px;
+}
+
+.s07-left { flex: 1; }
+
+.s07-tam-row {
+  display: flex;
+  gap: 24px;
+  margin-bottom: 32px;
+}
+
+.s07-tam-card {
+  flex: 1;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 40px 32px;
+  text-align: center;
+}
+
+.s07-tam-label {
+  font-family: 'Courier New', monospace;
+  font-size: 13px;
+  letter-spacing: 3px;
+  color: var(--text-dim);
+  text-transform: uppercase;
+  margin-bottom: 12px;
+}
+
+.s07-tam-num {
+  font-family: 'Courier New', monospace;
+  font-size: 54px;
+  font-weight: 900;
+  line-height: 1;
+  margin-bottom: 8px;
+}
+
+.s07-tam-card:nth-child(1) .s07-tam-num { color: var(--cyberblue); text-shadow: 0 0 20px rgba(125,211,252,0.4); }
+.s07-tam-card:nth-child(2) .s07-tam-num { color: var(--miku); text-shadow: 0 0 20px rgba(0,212,170,0.4); }
+.s07-tam-card:nth-child(3) .s07-tam-num { color: var(--amber); text-shadow: 0 0 20px rgba(251,191,36,0.4); }
+
+.s07-tam-desc { font-size: 14px; color: var(--text-dim); }
+
+.s07-users {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.s07-user-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 16px 20px;
+}
+
+.s07-user-icon { font-size: 28px; }
+
+.s07-user-info { flex: 1; }
+.s07-user-title { font-size: 20px; color: var(--text); font-weight: bold; margin-bottom: 6px; }
+.s07-user-desc { font-size: 17px; color: var(--text-dim); }
+
+.s07-user-count {
+  font-family: 'Courier New', monospace;
+  font-size: 18px;
+  color: var(--miku);
+  letter-spacing: 1px;
+}
+
+/* Matrix */
+.s07-right { width: 560px; flex-shrink: 0; }
+
+.s07-matrix-title {
+  font-family: 'Courier New', monospace;
+  font-size: 14px;
+  letter-spacing: 3px;
+  color: var(--text-dim);
+  text-transform: uppercase;
+  text-align: center;
+  margin-bottom: 20px;
+}
+
+.s07-matrix {
+  width: 100%;
+  height: 530px;
+  position: relative;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+}
+
+.s07-axis-h {
+  position: absolute;
+  bottom: 50%;
+  left: 20px; right: 20px;
+  height: 1px;
+  background: rgba(255,255,255,0.1);
+}
+
+.s07-axis-v {
+  position: absolute;
+  left: 50%;
+  top: 20px; bottom: 20px;
+  width: 1px;
+  background: rgba(255,255,255,0.1);
+}
+
+.s07-axis-label {
+  position: absolute;
+  font-family: 'Courier New', monospace;
+  font-size: 11px;
+  letter-spacing: 2px;
+  color: var(--text-dim);
+  text-transform: uppercase;
+}
+
+.s07-dot {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  text-align: center;
+}
+
+.s07-dot-circle {
+  width: 16px; height: 16px;
+  border-radius: 50%;
+  margin: 0 auto 6px;
+}
+
+.s07-dot-label {
+  font-family: 'Courier New', monospace;
+  font-size: 12px;
+  letter-spacing: 1px;
+  white-space: nowrap;
+}
+
+/* ─── SLIDE 08 — Business Model ─── */
+#s08 {
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  padding: 60px 100px;
+}
+
+.s08-header { text-align: center; margin-bottom: 52px; }
+
+.s08-tiers {
+  display: flex;
+  gap: 40px;
+  width: 100%;
+  max-width: 1600px;
+}
+
+.s08-tier {
+  flex: 1;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 48px 44px;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+
+.s08-tier.featured {
+  border-color: var(--miku);
+  box-shadow: 0 0 40px rgba(0,212,170,0.15);
+}
+
+.s08-tier-badge {
+  position: absolute;
+  top: -14px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--miku);
+  color: var(--bg);
+  font-family: 'Courier New', monospace;
+  font-size: 12px;
+  letter-spacing: 2px;
+  padding: 5px 16px;
+  text-transform: uppercase;
+  border-radius: 2px;
+}
+
+.s08-tier-name {
+  font-family: 'Courier New', monospace;
+  font-size: 22px;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--miku);
+  margin-bottom: 12px;
+}
+
+.s08-tier-price {
+  font-family: 'Courier New', monospace;
+  font-size: 52px;
+  font-weight: 900;
+  color: var(--text);
+  line-height: 1;
+  margin-bottom: 8px;
+}
+
+.s08-tier-price span {
+  font-size: 20px;
+  color: var(--text-dim);
+}
+
+.s08-tier-desc {
+  font-size: 16px;
+  color: var(--text-dim);
+  margin-bottom: 28px;
+  padding-bottom: 28px;
+  border-bottom: 1px solid var(--border);
+  line-height: 1.5;
+}
+
+.s08-tier-features { display: flex; flex-direction: column; gap: 12px; }
+
+.s08-tier-feat {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  font-size: 16px;
+  color: var(--text);
+  line-height: 1.4;
+}
+
+.s08-tier-feat-dot {
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: var(--miku);
+  margin-top: 7px;
+  flex-shrink: 0;
+}
+
+.s08-tier:not(.featured) .s08-tier-feat-dot { background: var(--text-dim); }
+
+/* Revenue flow */
+.s08-flow {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  margin-top: 40px;
+  width: 100%;
+  max-width: 1600px;
+}
+
+.s08-flow-item {
+  flex: 1;
+  text-align: center;
+  padding: 20px;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+}
+
+.s08-flow-icon { font-size: 28px; margin-bottom: 8px; }
+.s08-flow-label { font-family: 'Courier New', monospace; font-size: 13px; letter-spacing: 2px; color: var(--miku); text-transform: uppercase; }
+
+.s08-flow-arrow {
+  font-size: 24px;
+  color: var(--miku-dim);
+  flex-shrink: 0;
+}
+
+/* ─── SLIDE 09 — Traction ─── */
+#s09 {
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  padding: 60px 100px;
+}
+
+.s09-header { text-align: center; margin-bottom: 52px; }
+
+.s09-metrics {
+  display: flex;
+  gap: 32px;
+  margin-bottom: 40px;
+  width: 100%;
+  max-width: 1600px;
+}
+
+.s09-metric {
+  flex: 1;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 36px 28px;
+  text-align: center;
+}
+
+.s09-metric-num {
+  font-family: 'Courier New', monospace;
+  font-size: 56px;
+  font-weight: 900;
+  line-height: 1;
+  margin-bottom: 10px;
+}
+
+.s09-metric:nth-child(1) .s09-metric-num { color: var(--miku); text-shadow: 0 0 30px rgba(0,212,170,0.4); }
+.s09-metric:nth-child(2) .s09-metric-num { color: var(--amber); text-shadow: 0 0 30px rgba(251,191,36,0.4); }
+.s09-metric:nth-child(3) .s09-metric-num { color: var(--green); text-shadow: 0 0 30px rgba(52,211,153,0.4); }
+.s09-metric:nth-child(4) .s09-metric-num { color: var(--cyberblue); text-shadow: 0 0 30px rgba(125,211,252,0.4); }
+.s09-metric:nth-child(5) .s09-metric-num { color: var(--violet); text-shadow: 0 0 30px rgba(167,139,250,0.4); }
+
+.s09-metric-label { font-size: 16px; color: var(--text-dim); letter-spacing: 1px; }
+
+.s09-bottom {
+  display: flex;
+  gap: 40px;
+  width: 100%;
+  max-width: 1600px;
+}
+
+.s09-quote-box {
+  flex: 1;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--miku);
+  border-radius: 4px;
+  padding: 32px 36px;
+}
+
+.s09-quote-text {
+  font-size: 20px;
+  color: var(--text);
+  line-height: 1.7;
+  margin-bottom: 16px;
+  font-style: italic;
+}
+
+.s09-quote-author {
+  font-family: 'Courier New', monospace;
+  font-size: 13px;
+  letter-spacing: 2px;
+  color: var(--miku-dim);
+  text-transform: uppercase;
+}
+
+.s09-milestones {
+  width: 460px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.s09-milestone {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 14px 20px;
+}
+
+.s09-milestone-dot {
+  width: 10px; height: 10px;
+  border-radius: 50%;
+  background: var(--green);
+  box-shadow: 0 0 8px var(--green);
+  flex-shrink: 0;
+}
+
+.s09-milestone-text { font-size: 16px; color: var(--text); }
+
+.s09-milestone-date {
+  margin-left: auto;
+  font-family: 'Courier New', monospace;
+  font-size: 13px;
+  color: var(--text-dim);
+  letter-spacing: 1px;
+}
+
+/* ─── SLIDE 10 — Roadmap ─── */
+#s10 {
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 60px 100px;
+}
+
+.s10-header { text-align: center; margin-bottom: 72px; }
+
+.s10-timeline {
+  width: 100%;
+  max-width: 1600px;
+  position: relative;
+}
+
+.s10-line {
+  position: absolute;
+  top: 64px;
+  left: 100px;
+  right: 100px;
+  height: 2px;
+  background: linear-gradient(90deg, var(--miku-dim), var(--miku), var(--miku-dim));
+  box-shadow: 0 0 12px rgba(0,212,170,0.3);
+}
+
+.s10-quarters {
+  display: flex;
+  gap: 0;
+}
+
+.s10-quarter {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  position: relative;
+}
+
+.s10-q-dot {
+  width: 20px; height: 20px;
+  border-radius: 50%;
+  background: var(--bg);
+  border: 2px solid var(--miku);
+  box-shadow: 0 0 16px rgba(0,212,170,0.5);
+  margin-bottom: 20px;
+  position: relative;
+  z-index: 2;
+  flex-shrink: 0;
+}
+
+.s10-quarter.done .s10-q-dot {
+  background: var(--miku);
+}
+
+.s10-q-label {
+  font-family: 'Courier New', monospace;
+  font-size: 15px;
+  letter-spacing: 3px;
+  color: var(--miku);
+  text-transform: uppercase;
+  margin-bottom: 20px;
+}
+
+.s10-q-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 40px 28px;
+  text-align: center;
+  width: 90%;
+}
+
+.s10-q-title {
+  font-size: 26px;
+  color: var(--text);
+  font-weight: bold;
+  margin-bottom: 20px;
+}
+
+.s10-q-items { display: flex; flex-direction: column; gap: 14px; }
+
+.s10-q-item {
+  font-size: 18px;
+  color: var(--text-dim);
+  line-height: 1.5;
+  padding: 8px 0;
+  border-bottom: 1px solid rgba(255,255,255,0.04);
+}
+
+.s10-q-item:last-child { border-bottom: none; }
+
+.s10-now {
+  position: absolute;
+  top: 52px;
+  left: 0;
+  transform: translateX(-50%);
+}
+
+.s10-now-label {
+  font-family: 'Courier New', monospace;
+  font-size: 11px;
+  letter-spacing: 2px;
+  color: var(--amber);
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+/* ─── SLIDE 11 — Team ─── */
+#s11 {
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.s11-bg {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 700px 500px at 50% 40%, rgba(0,212,170,0.04) 0%, transparent 70%);
+}
+
+.s11-content {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  gap: 80px;
+  align-items: flex-start;
+  max-width: 1400px;
+  width: 100%;
+  padding: 0 100px;
+}
+
+.s11-left { flex: 1; }
+
+.s11-header { margin-bottom: 40px; }
+
+.s11-dev-card {
+  background: var(--surface);
+  border: 1px solid var(--border-bright);
+  box-shadow: 0 0 40px rgba(0,212,170,0.12);
+  border-radius: 4px;
+  padding: 44px 48px;
+  display: flex;
+  gap: 36px;
+  align-items: flex-start;
+  margin-bottom: 32px;
+}
+
+.s11-avatar {
+  width: 100px; height: 100px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--miku-dim), var(--violet));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 44px;
+  flex-shrink: 0;
+  border: 2px solid var(--border-bright);
+}
+
+.s11-dev-info { flex: 1; }
+
+.s11-dev-name {
+  font-family: 'Courier New', monospace;
+  font-size: 28px;
+  letter-spacing: 3px;
+  color: var(--miku);
+  text-transform: uppercase;
+  margin-bottom: 6px;
+}
+
+.s11-dev-title {
+  font-size: 16px;
+  color: var(--text-dim);
+  margin-bottom: 16px;
+  letter-spacing: 1px;
+}
+
+.s11-dev-bio {
+  font-size: 17px;
+  color: var(--text);
+  line-height: 1.6;
+}
+
+.s11-skills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.s11-skill {
+  font-family: 'Courier New', monospace;
+  font-size: 12px;
+  letter-spacing: 1px;
+  color: var(--miku);
+  border: 1px solid var(--border-bright);
+  padding: 5px 14px;
+  border-radius: 2px;
+}
+
+.s11-right { width: 520px; flex-shrink: 0; }
+
+.s11-oss-title {
+  font-family: 'Courier New', monospace;
+  font-size: 18px;
+  letter-spacing: 3px;
+  color: var(--text-dim);
+  text-transform: uppercase;
+  margin-bottom: 28px;
+}
+
+.s11-contrib-cards { display: flex; flex-direction: column; gap: 16px; }
+
+.s11-contrib {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 24px 28px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.s11-contrib-icon { font-size: 32px; }
+
+.s11-contrib-title {
+  font-family: 'Courier New', monospace;
+  font-size: 15px;
+  letter-spacing: 2px;
+  color: var(--miku);
+  text-transform: uppercase;
+  margin-bottom: 4px;
+}
+
+.s11-contrib-desc { font-size: 15px; color: var(--text-dim); }
+
+/* ─── SLIDE 12 — CTA ─── */
+#s12 {
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+}
+
+.s12-bg {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 1000px 700px at 50% 50%, rgba(0,212,170,0.07) 0%, transparent 70%),
+    radial-gradient(ellipse 400px 300px at 20% 80%, rgba(167,139,250,0.05) 0%, transparent 70%);
+}
+
+.s12-grid {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(0,212,170,0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0,212,170,0.04) 1px, transparent 1px);
+  background-size: 100px 100px;
+}
+
+.s12-content {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  max-width: 1400px;
+}
+
+.s12-eyebrow {
+  font-family: 'Courier New', monospace;
+  font-size: 16px;
+  letter-spacing: 6px;
+  color: var(--miku-dim);
+  text-transform: uppercase;
+  margin-bottom: 24px;
+}
+
+.s12-title {
+  font-family: 'Courier New', monospace;
+  font-size: 96px;
+  font-weight: 900;
+  letter-spacing: 6px;
+  text-transform: uppercase;
+  color: var(--miku);
+  text-shadow: 0 0 60px rgba(0,212,170,0.5), 0 0 120px rgba(0,212,170,0.2);
+  line-height: 1;
+  margin-bottom: 16px;
+}
+
+.s12-subtitle {
+  font-size: 28px;
+  color: var(--text-dim);
+  margin-bottom: 56px;
+  letter-spacing: 1px;
+}
+
+.s12-buttons {
+  display: flex;
+  gap: 32px;
+  margin-bottom: 60px;
+}
+
+.s12-btn {
+  padding: 20px 52px;
+  border-radius: 4px;
+  font-family: 'Courier New', monospace;
+  font-size: 18px;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  cursor: pointer;
+  border: 2px solid;
+}
+
+.s12-btn.primary {
+  background: var(--miku);
+  border-color: var(--miku);
+  color: var(--bg);
+  box-shadow: 0 0 40px rgba(0,212,170,0.4);
+}
+
+.s12-btn.secondary {
+  background: transparent;
+  border-color: var(--border-bright);
+  color: var(--miku);
+}
+
+.s12-github-url {
+  font-family: 'Courier New', monospace;
+  font-size: 24px;
+  letter-spacing: 2px;
+  color: var(--text-dim);
+  margin-bottom: 40px;
+}
+
+.s12-github-url span { color: var(--miku); }
+
+.s12-license {
+  font-family: 'Courier New', monospace;
+  font-size: 14px;
+  letter-spacing: 2px;
+  color: var(--text-dim);
+  text-transform: uppercase;
+}
+
+.s12-corner {
+  position: absolute;
+  width: 60px; height: 60px;
+  border-color: var(--miku-dim);
+  border-style: solid;
+  opacity: 0.5;
+}
+.s12-corner.tl { top: 40px; left: 40px; border-width: 2px 0 0 2px; }
+.s12-corner.tr { top: 40px; right: 40px; border-width: 2px 2px 0 0; }
+.s12-corner.bl { bottom: 40px; left: 40px; border-width: 0 0 2px 2px; }
+.s12-corner.br { bottom: 40px; right: 40px; border-width: 0 2px 2px 0; }
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════════ -->
+<!-- SLIDE 01 — Cover                               -->
+<!-- ═══════════════════════════════════════════════ -->
+<section class="slide active" id="s01">
+  <div class="s01-bg"></div>
+  <div class="s01-grid"></div>
+  <div class="s01-corner tl"></div>
+  <div class="s01-corner tr"></div>
+  <div class="s01-corner bl"></div>
+  <div class="s01-corner br"></div>
+
+  <div class="s01-content">
+    <div class="s01-eyebrow">Miku Desktop Pet · v1.0.0 · MIT Open Source</div>
+    <div class="s01-title">MIKU · AI 桌面宠物</div>
+    <div class="s01-subtitle-cn">AI DESKTOP PET</div>
+    <div class="s01-tagline">让进度永远在视野里</div>
+    <div class="s01-meta">
+      <span>轻量桌面悬浮窗</span>
+      <div class="dot"></div>
+      <span>纯 Python · 零外部依赖</span>
+      <div class="dot"></div>
+      <span>Windows 平台</span>
+      <div class="dot"></div>
+      <span>开源免费</span>
+    </div>
+  </div>
+
+  <div class="s01-github">github.com/tlyyxjz/miku-desktop-pet</div>
+</section>
+
+<!-- ═══════════════════════════════════════════════ -->
+<!-- SLIDE 02 — Pain Points                         -->
+<!-- ═══════════════════════════════════════════════ -->
+<section class="slide" id="s02">
+  <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;height:100%;padding:60px 100px;">
+    <div class="tag">PROBLEM</div>
+    <div class="s02-stat">
+      <div class="s02-stat-num">4.2</div>
+      <div class="s02-stat-label">开发者平均同时并行管理的项目数量</div>
+    </div>
+    <div class="s02-cards">
+      <div class="s02-card">
+        <div class="s02-icon">🧠</div>
+        <div class="s02-card-title">进度遗忘</div>
+        <div class="s02-card-body">多任务并行，昨天更新到哪里早已忘记。每次重新上下文切换需要 5–15 分钟热身时间。</div>
+        <div class="s02-card-detail">每次上下文切换损失 23 分钟专注力</div>
+      </div>
+      <div class="s02-card">
+        <div class="s02-icon">🔄</div>
+        <div class="s02-card-title">工具切换代价高</div>
+        <div class="s02-card-body">打开 Jira、Notion 或 Linear 需要切换窗口，强制中断心流状态。</div>
+        <div class="s02-card-detail">开发者平均每天切换应用 50+ 次</div>
+      </div>
+      <div class="s02-card">
+        <div class="s02-icon">⚡</div>
+        <div class="s02-card-title">现有工具太重</div>
+        <div class="s02-card-body">Electron 类工具动辄 200–500 MB，启动缓慢，内存占用高，仅为了查看一个进度数字。</div>
+        <div class="s02-card-detail">Notion 安装包 ~300 MB，启动 4–8 秒</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════ -->
+<!-- SLIDE 03 — Insight                             -->
+<!-- ═══════════════════════════════════════════════ -->
+<section class="slide" id="s03">
+  <div class="s03-bg"></div>
+  <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;height:100%;padding:60px 120px;">
+    <div class="tag">INSIGHT</div>
+    <div class="s03-quote">
+      <div class="s03-quote-mark">"</div>
+      <div class="s03-quote-text">最好的工具，是你<em>感知不到它存在</em>的工具</div>
+    </div>
+    <div class="s03-compare">
+      <div class="s03-item highlight">
+        <div class="s03-item-label">Miku · AI 桌面宠物</div>
+        <div class="s03-item-val">常驻桌面右上角<br>无需切换窗口<br>零感知，随时可见<br>29 KB · 秒启动</div>
+      </div>
+      <div class="s03-item">
+        <div class="s03-item-label">看板工具 (Jira/Notion)</div>
+        <div class="s03-item-val">需要主动切换<br>登录 / 等待加载<br>打断工作流<br>200 MB+</div>
+      </div>
+      <div class="s03-item">
+        <div class="s03-item-label">便利贴 / 记事本</div>
+        <div class="s03-item-val">手动维护<br>无结构化进度<br>无里程碑提醒<br>容易遗忘更新</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════ -->
+<!-- SLIDE 04 — Product Demo                        -->
+<!-- ═══════════════════════════════════════════════ -->
+<section class="slide" id="s04">
+  <div class="s04-header">
+    <div class="tag">PRODUCT DEMO</div>
+    <div class="section-title">用户旅程</div>
+    <div class="section-sub">从下载到常驻桌面，不超过 3 分钟</div>
+  </div>
+
+  <div class="s04-flow">
+    <div class="s04-step">
+      <div class="s04-step-num">STEP 01</div>
+      <div class="s04-step-icon">⬇️</div>
+      <div class="s04-step-title">下载安装</div>
+      <div class="s04-step-desc">下载 .exe 安装包<br>&lt; 30 MB，双击即装</div>
+    </div>
+    <div class="s04-arrow">→</div>
+    <div class="s04-step">
+      <div class="s04-step-num">STEP 02</div>
+      <div class="s04-step-icon">⚙️</div>
+      <div class="s04-step-title">图形化配置</div>
+      <div class="s04-step-desc">添加项目名称<br>设置进度 · 选主题</div>
+    </div>
+    <div class="s04-arrow">→</div>
+    <div class="s04-step">
+      <div class="s04-step-num">STEP 03</div>
+      <div class="s04-step-icon">🖥️</div>
+      <div class="s04-step-title">悬浮窗常驻</div>
+      <div class="s04-step-desc">桌面右上角常驻<br>可拖拽 · 可最小化</div>
+    </div>
+    <div class="s04-arrow">→</div>
+    <div class="s04-step">
+      <div class="s04-step-num">STEP 04</div>
+      <div class="s04-step-icon">🔔</div>
+      <div class="s04-step-title">里程碑通知</div>
+      <div class="s04-step-desc">25% / 50% / 75% / 100%<br>自动 Toast 弹窗提醒</div>
+    </div>
+  </div>
+
+  <div class="s04-mockup-wrap">
+    <div class="s04-mockup">
+      <div class="s04-mockup-title">MIKU · AI PET RUNNING</div>
+      <div class="s04-proj">
+        <div class="s04-proj-name"><span>后端 API 重构</span><span class="s04-proj-pct">72%</span></div>
+        <div class="s04-bar-bg"><div class="s04-bar-fill" style="width:72%"></div></div>
+      </div>
+      <div class="s04-proj">
+        <div class="s04-proj-name"><span>移动端 UI</span><span class="s04-proj-pct">45%</span></div>
+        <div class="s04-bar-bg"><div class="s04-bar-fill" style="width:45%"></div></div>
+      </div>
+      <div class="s04-proj">
+        <div class="s04-proj-name"><span>文档撰写</span><span class="s04-proj-pct">90%</span></div>
+        <div class="s04-bar-bg"><div class="s04-bar-fill" style="width:90%"></div></div>
+      </div>
+      <div class="s04-mockup-label">悬浮窗 CSS Mockup</div>
+    </div>
+    <div class="s04-features">
+      <div class="s04-feat"><div class="s04-feat-dot"></div><div class="s04-feat-text">右键系统托盘快速访问设置 · 一键最小化</div></div>
+      <div class="s04-feat"><div class="s04-feat-dot"></div><div class="s04-feat-text">窗口可拖拽至任意位置，不干扰正在工作的应用</div></div>
+      <div class="s04-feat"><div class="s04-feat-dot"></div><div class="s04-feat-text">开机自启 · 始终守护你的进度数据</div></div>
+      <div class="s04-feat"><div class="s04-feat-dot"></div><div class="s04-feat-text">配置自动保存到 JSON，多次启动数据不丢失</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════ -->
+<!-- SLIDE 05 — Core Features                       -->
+<!-- ═══════════════════════════════════════════════ -->
+<section class="slide" id="s05">
+  <div class="s05-header">
+    <div class="tag">FEATURES</div>
+    <div class="section-title">四大核心功能</div>
+  </div>
+
+  <div class="s05-grid">
+    <!-- 1. Multi-project -->
+    <div class="s05-card">
+      <div class="s05-card-icon">📊</div>
+      <div class="s05-card-title">多项目进度卡片</div>
+      <div class="s05-card-desc">实时进度条 + 状态指示，支持无限项目并行追踪。平滑 ease-out 动画过渡。</div>
+      <div class="s05-progress-demo">
+        <div class="s05-proj-row">
+          <span class="s05-proj-name">API 重构</span>
+          <div class="s05-bar-bg"><div class="s05-bar-fill" style="width:72%"></div></div>
+          <span class="s05-pct">72%</span>
+        </div>
+        <div class="s05-proj-row">
+          <span class="s05-proj-name">移动端 UI</span>
+          <div class="s05-bar-bg"><div class="s05-bar-fill" style="width:45%"></div></div>
+          <span class="s05-pct">45%</span>
+        </div>
+        <div class="s05-proj-row">
+          <span class="s05-proj-name">文档撰写</span>
+          <div class="s05-bar-bg"><div class="s05-bar-fill" style="width:90%"></div></div>
+          <span class="s05-pct">90%</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2. Themes -->
+    <div class="s05-card">
+      <div class="s05-card-icon">🎨</div>
+      <div class="s05-card-title">5 套主题切换</div>
+      <div class="s05-card-desc">一键切换主题，无需重启。覆盖主流审美偏好。</div>
+      <div class="s05-themes">
+        <div class="s05-swatch" style="background:#1e1e2e;color:#cdd6f4;border-color:#45475a;">Catppuccin</div>
+        <div class="s05-swatch" style="background:#2e3440;color:#d8dee9;border-color:#4c566a;">Nord</div>
+        <div class="s05-swatch" style="background:#282a36;color:#f8f8f2;border-color:#6272a4;">Dracula</div>
+        <div class="s05-swatch" style="background:#282828;color:#ebdbb2;border-color:#504945;">Gruvbox</div>
+        <div class="s05-swatch" style="background:#0a0a0f;color:#00d4aa;border-color:#00d4aa;">Miku</div>
+      </div>
+    </div>
+
+    <!-- 3. Toast -->
+    <div class="s05-card">
+      <div class="s05-card-icon">🔔</div>
+      <div class="s05-card-title">里程碑 Toast 通知</div>
+      <div class="s05-card-desc">进度达到 25% / 50% / 75% / 100% 时自动弹出 Toast 提醒。</div>
+      <div class="s05-toast">
+        <div class="s05-toast-title">🎯 里程碑达成！</div>
+        <div class="s05-toast-body">「API 重构」已完成 75%，继续保持！</div>
+      </div>
+    </div>
+
+    <!-- 4. Settings -->
+    <div class="s05-card">
+      <div class="s05-card-icon">⚙️</div>
+      <div class="s05-card-title">图形化设置面板</div>
+      <div class="s05-card-desc">CustomTkinter UI，无需手动编辑配置文件，支持开机自启等系统级设置。</div>
+      <div>
+        <div class="s05-setting">
+          <span class="s05-setting-label">开机自动启动</span>
+          <div class="s05-toggle"></div>
+        </div>
+        <div class="s05-setting">
+          <span class="s05-setting-label">里程碑通知</span>
+          <div class="s05-toggle"></div>
+        </div>
+        <div class="s05-setting">
+          <span class="s05-setting-label">悬浮窗置顶</span>
+          <div class="s05-toggle" style="background:var(--text-dim);box-shadow:none;"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════ -->
+<!-- SLIDE 06 — Tech Architecture                   -->
+<!-- ═══════════════════════════════════════════════ -->
+<section class="slide" id="s06">
+  <div class="s06-header">
+    <div class="tag">TECHNOLOGY</div>
+    <div class="section-title">技术架构</div>
+    <div class="section-sub">纯 Python · 零外部依赖 · 极致轻量</div>
+  </div>
+
+  <div class="s06-arch">
+    <div class="s06-node">
+      <div class="s06-node-icon">👤</div>
+      <div class="s06-node-title">用户配置</div>
+      <div class="s06-node-tech">CustomTkinter GUI</div>
+    </div>
+    <div class="s06-arrow">→</div>
+    <div class="s06-node">
+      <div class="s06-node-icon">📄</div>
+      <div class="s06-node-title">JSON 持久化</div>
+      <div class="s06-node-tech">本地配置文件</div>
+    </div>
+    <div class="s06-arrow">→</div>
+    <div class="s06-node highlight">
+      <div class="s06-node-icon">🎨</div>
+      <div class="s06-node-title">Tkinter Canvas</div>
+      <div class="s06-node-tech">核心渲染引擎</div>
+    </div>
+    <div class="s06-arrow">→</div>
+    <div class="s06-node">
+      <div class="s06-node-icon">🖥️</div>
+      <div class="s06-node-title">悬浮窗</div>
+      <div class="s06-node-tech">桌面常驻 UI</div>
+    </div>
+    <div class="s06-arrow">→</div>
+    <div class="s06-node">
+      <div class="s06-node-icon">🔔</div>
+      <div class="s06-node-title">pystray / 通知</div>
+      <div class="s06-node-tech">托盘 + Toast</div>
+    </div>
+    <div class="s06-arrow">→</div>
+    <div class="s06-node">
+      <div class="s06-node-icon">📦</div>
+      <div class="s06-node-title">PyInstaller</div>
+      <div class="s06-node-tech">.exe 打包发布</div>
+    </div>
+  </div>
+
+  <table class="s06-table">
+    <thead>
+      <tr>
+        <th>方案</th>
+        <th>安装包大小</th>
+        <th>内存占用</th>
+        <th>启动速度</th>
+        <th>外部依赖</th>
+        <th>跨进程通信</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Miku AI 桌面宠物</td>
+        <td class="s06-good">&lt; 30 MB</td>
+        <td class="s06-good">~15 MB</td>
+        <td class="s06-good">秒启动</td>
+        <td class="s06-good">最小化</td>
+        <td class="s06-good">系统原生</td>
+      </tr>
+      <tr>
+        <td>Electron 应用</td>
+        <td class="s06-bad">200–500 MB</td>
+        <td class="s06-bad">150–300 MB</td>
+        <td class="s06-bad">4–8 秒</td>
+        <td class="s06-bad">Node.js 生态</td>
+        <td>IPC 复杂</td>
+      </tr>
+      <tr>
+        <td>Web 应用</td>
+        <td>需浏览器</td>
+        <td class="s06-bad">200 MB+</td>
+        <td class="s06-bad">需联网</td>
+        <td class="s06-bad">浏览器依赖</td>
+        <td class="s06-bad">无系统集成</td>
+      </tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ═══════════════════════════════════════════════ -->
+<!-- SLIDE 07 — Market                              -->
+<!-- ═══════════════════════════════════════════════ -->
+<section class="slide" id="s07">
+  <div class="s07-header">
+    <div class="tag">MARKET OPPORTUNITY</div>
+    <div class="section-title">市场机会</div>
+  </div>
+
+  <div class="s07-body">
+    <div class="s07-left">
+      <div class="s07-tam-row">
+        <div class="s07-tam-card">
+          <div class="s07-tam-label">TAM</div>
+          <div class="s07-tam-num">$48B</div>
+          <div class="s07-tam-desc">全球桌面生产力工具市场</div>
+        </div>
+        <div class="s07-tam-card">
+          <div class="s07-tam-label">SAM</div>
+          <div class="s07-tam-num">5000万</div>
+          <div class="s07-tam-desc">Windows 开发者 + PM 用户群</div>
+        </div>
+        <div class="s07-tam-card">
+          <div class="s07-tam-label">SOM</div>
+          <div class="s07-tam-num">10万</div>
+          <div class="s07-tam-desc">早期目标活跃用户</div>
+        </div>
+      </div>
+
+      <div class="s07-users">
+        <div class="s07-user-row">
+          <div class="s07-user-icon">👨‍💻</div>
+          <div class="s07-user-info">
+            <div class="s07-user-title">软件开发者</div>
+            <div class="s07-user-desc">并行管理多个功能分支 / Sprint 任务，需要随时感知进度</div>
+          </div>
+          <div class="s07-user-count">~2500万</div>
+        </div>
+        <div class="s07-user-row">
+          <div class="s07-user-icon">📋</div>
+          <div class="s07-user-info">
+            <div class="s07-user-title">项目经理 / 产品经理</div>
+            <div class="s07-user-desc">跨团队项目追踪，需要轻量且始终可见的进度概览</div>
+          </div>
+          <div class="s07-user-count">~1500万</div>
+        </div>
+        <div class="s07-user-row">
+          <div class="s07-user-icon">🏠</div>
+          <div class="s07-user-info">
+            <div class="s07-user-title">远程办公者 / 独立开发者</div>
+            <div class="s07-user-desc">个人项目追踪，轻量工具偏好，避免订阅类 SaaS 成本</div>
+          </div>
+          <div class="s07-user-count">~1000万</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="s07-right">
+      <div class="s07-matrix-title">竞争定位矩阵</div>
+      <div class="s07-matrix">
+        <div class="s07-axis-h"></div>
+        <div class="s07-axis-v"></div>
+        <div class="s07-axis-label" style="bottom:10px;left:50%;transform:translateX(-50%);">← 轻量</div>
+        <div class="s07-axis-label" style="bottom:10px;right:20px;">重量 →</div>
+        <div class="s07-axis-label" style="top:10px;left:50%;transform:translateX(-50%);">功能丰富 ↑</div>
+        <div class="s07-axis-label" style="bottom:50%;left:10px;transform:translateY(50%);">↓ 功能简单</div>
+
+        <!-- 三玖 -->
+        <div class="s07-dot" style="left:22%;top:38%;">
+          <div class="s07-dot-circle" style="background:var(--miku);box-shadow:0 0 12px var(--miku);width:20px;height:20px;"></div>
+          <div class="s07-dot-label" style="color:var(--miku);font-size:13px;">Miku AI Pet</div>
+        </div>
+        <!-- Jira -->
+        <div class="s07-dot" style="left:72%;top:22%;">
+          <div class="s07-dot-circle" style="background:var(--cyberblue);"></div>
+          <div class="s07-dot-label" style="color:var(--cyberblue);">Jira</div>
+        </div>
+        <!-- Notion -->
+        <div class="s07-dot" style="left:65%;top:35%;">
+          <div class="s07-dot-circle" style="background:var(--text-dim);"></div>
+          <div class="s07-dot-label" style="color:var(--text-dim);">Notion</div>
+        </div>
+        <!-- Sticky Notes -->
+        <div class="s07-dot" style="left:18%;top:68%;">
+          <div class="s07-dot-circle" style="background:var(--amber);"></div>
+          <div class="s07-dot-label" style="color:var(--amber);">便利贴</div>
+        </div>
+        <!-- Linear -->
+        <div class="s07-dot" style="left:78%;top:28%;">
+          <div class="s07-dot-circle" style="background:var(--violet);"></div>
+          <div class="s07-dot-label" style="color:var(--violet);">Linear</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════ -->
+<!-- SLIDE 08 — Business Model                      -->
+<!-- ═══════════════════════════════════════════════ -->
+<section class="slide" id="s08">
+  <div class="s08-header">
+    <div class="tag">BUSINESS MODEL</div>
+    <div class="section-title">商业模式</div>
+    <div class="section-sub">开源驱动，社区优先，增值服务可选</div>
+  </div>
+
+  <div class="s08-tiers">
+    <div class="s08-tier">
+      <div class="s08-tier-name">开源免费版</div>
+      <div class="s08-tier-price">¥0</div>
+      <div class="s08-tier-desc">MIT License 授权，永久免费<br>社区驱动持续迭代</div>
+      <div class="s08-tier-features">
+        <div class="s08-tier-feat"><div class="s08-tier-feat-dot"></div>全部核心功能解锁</div>
+        <div class="s08-tier-feat"><div class="s08-tier-feat-dot"></div>5 套内置主题</div>
+        <div class="s08-tier-feat"><div class="s08-tier-feat-dot"></div>里程碑通知</div>
+        <div class="s08-tier-feat"><div class="s08-tier-feat-dot"></div>图形化设置</div>
+        <div class="s08-tier-feat"><div class="s08-tier-feat-dot"></div>社区技术支持</div>
+      </div>
+    </div>
+
+    <div class="s08-tier featured">
+      <div class="s08-tier-badge">规划中</div>
+      <div class="s08-tier-name">云同步版</div>
+      <div class="s08-tier-price">$5<span>/月</span></div>
+      <div class="s08-tier-desc">多设备进度同步<br>数据云端备份</div>
+      <div class="s08-tier-features">
+        <div class="s08-tier-feat"><div class="s08-tier-feat-dot"></div>含免费版全部功能</div>
+        <div class="s08-tier-feat"><div class="s08-tier-feat-dot"></div>多设备实时同步</div>
+        <div class="s08-tier-feat"><div class="s08-tier-feat-dot"></div>云端数据备份</div>
+        <div class="s08-tier-feat"><div class="s08-tier-feat-dot"></div>历史进度回溯</div>
+        <div class="s08-tier-feat"><div class="s08-tier-feat-dot"></div>优先邮件支持</div>
+      </div>
+    </div>
+
+    <div class="s08-tier">
+      <div class="s08-tier-badge" style="background:var(--violet);">规划中</div>
+      <div class="s08-tier-name">团队协作版</div>
+      <div class="s08-tier-price">$X<span>/人/月</span></div>
+      <div class="s08-tier-desc">团队进度共享<br>协作看板 + 权限管理</div>
+      <div class="s08-tier-features">
+        <div class="s08-tier-feat"><div class="s08-tier-feat-dot"></div>含云同步版全部功能</div>
+        <div class="s08-tier-feat"><div class="s08-tier-feat-dot"></div>团队进度共享看板</div>
+        <div class="s08-tier-feat"><div class="s08-tier-feat-dot"></div>成员权限管理</div>
+        <div class="s08-tier-feat"><div class="s08-tier-feat-dot"></div>企业 SSO 登录</div>
+        <div class="s08-tier-feat"><div class="s08-tier-feat-dot"></div>专属技术支持</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="s08-flow">
+    <div class="s08-flow-item">
+      <div class="s08-flow-icon">⭐</div>
+      <div class="s08-flow-label">GitHub Star</div>
+    </div>
+    <div class="s08-flow-arrow">→</div>
+    <div class="s08-flow-item">
+      <div class="s08-flow-icon">👥</div>
+      <div class="s08-flow-label">社区用户增长</div>
+    </div>
+    <div class="s08-flow-arrow">→</div>
+    <div class="s08-flow-item">
+      <div class="s08-flow-icon">🔧</div>
+      <div class="s08-flow-label">功能需求沉淀</div>
+    </div>
+    <div class="s08-flow-arrow">→</div>
+    <div class="s08-flow-item">
+      <div class="s08-flow-icon">💎</div>
+      <div class="s08-flow-label">增值服务变现</div>
+    </div>
+    <div class="s08-flow-arrow">→</div>
+    <div class="s08-flow-item">
+      <div class="s08-flow-icon">🏢</div>
+      <div class="s08-flow-label">企业授权收入</div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════ -->
+<!-- SLIDE 09 — Traction                            -->
+<!-- ═══════════════════════════════════════════════ -->
+<section class="slide" id="s09">
+  <div class="s09-header">
+    <div class="tag">TRACTION</div>
+    <div class="section-title">牵引力</div>
+    <div class="section-sub">v1.0.0 · 已于 2026-06-16 正式发布</div>
+  </div>
+
+  <div class="s09-metrics">
+    <div class="s09-metric">
+      <div class="s09-metric-num">v1.0.0</div>
+      <div class="s09-metric-label">正式版本已发布</div>
+    </div>
+    <div class="s09-metric">
+      <div class="s09-metric-num">29 KB</div>
+      <div class="s09-metric-label">源代码体积</div>
+    </div>
+    <div class="s09-metric">
+      <div class="s09-metric-num">&lt;30 MB</div>
+      <div class="s09-metric-label">安装包大小</div>
+    </div>
+    <div class="s09-metric">
+      <div class="s09-metric-num">97.4%</div>
+      <div class="s09-metric-label">Python 代码占比</div>
+    </div>
+    <div class="s09-metric">
+      <div class="s09-metric-num">MIT</div>
+      <div class="s09-metric-label">开源协议</div>
+    </div>
+  </div>
+
+  <div class="s09-bottom">
+    <div class="s09-quote-box">
+      <div class="s09-quote-text">"终于有一个桌面进度工具是轻量的，不用打开浏览器或切换到另一个巨型应用。就放在那里，随时看一眼，够了。"</div>
+      <div class="s09-quote-author">— 早期测试用户 · 全栈开发者</div>
+    </div>
+    <div class="s09-milestones">
+      <div class="s09-milestone">
+        <div class="s09-milestone-dot"></div>
+        <div class="s09-milestone-text">项目立项 · 技术选型确定</div>
+        <div class="s09-milestone-date">2026-06</div>
+      </div>
+      <div class="s09-milestone">
+        <div class="s09-milestone-dot"></div>
+        <div class="s09-milestone-text">核心悬浮窗 + 进度卡片完成</div>
+        <div class="s09-milestone-date">2026-06</div>
+      </div>
+      <div class="s09-milestone">
+        <div class="s09-milestone-dot"></div>
+        <div class="s09-milestone-text">5 套主题 + 设置面板上线</div>
+        <div class="s09-milestone-date">2026-06</div>
+      </div>
+      <div class="s09-milestone">
+        <div class="s09-milestone-dot"></div>
+        <div class="s09-milestone-text">v1.0.0 发布 · GitHub 开源</div>
+        <div class="s09-milestone-date">2026-06-16</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════ -->
+<!-- SLIDE 10 — Roadmap                             -->
+<!-- ═══════════════════════════════════════════════ -->
+<section class="slide" id="s10">
+  <div class="s10-header">
+    <div class="tag">ROADMAP</div>
+    <div class="section-title">产品路线图</div>
+    <div class="section-sub">从桌面工具到协作平台</div>
+  </div>
+
+  <div class="s10-timeline">
+    <div class="s10-line"></div>
+    <div class="s10-quarters">
+      <div class="s10-quarter done">
+        <div class="s10-q-dot"></div>
+        <div class="s10-q-label">NOW · v1.0.0</div>
+        <div class="s10-q-card">
+          <div class="s10-q-title">已发布</div>
+          <div class="s10-q-items">
+            <div class="s10-q-item" style="color:var(--green);">多项目进度卡片</div>
+            <div class="s10-q-item" style="color:var(--green);">5 套主题</div>
+            <div class="s10-q-item" style="color:var(--green);">里程碑通知</div>
+            <div class="s10-q-item" style="color:var(--green);">图形化设置</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="s10-quarter">
+        <div class="s10-q-dot"></div>
+        <div class="s10-q-label">Q3 2026</div>
+        <div class="s10-q-card">
+          <div class="s10-q-title">云端同步</div>
+          <div class="s10-q-items">
+            <div class="s10-q-item">多设备进度同步</div>
+            <div class="s10-q-item">数据导出 CSV/JSON</div>
+            <div class="s10-q-item">自定义主题编辑器</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="s10-quarter">
+        <div class="s10-q-dot"></div>
+        <div class="s10-q-label">Q4 2026</div>
+        <div class="s10-q-card">
+          <div class="s10-q-title">移动端通知</div>
+          <div class="s10-q-items">
+            <div class="s10-q-item">iOS / Android 推送</div>
+            <div class="s10-q-item">移动端查看进度</div>
+            <div class="s10-q-item">Webhook 集成</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="s10-quarter">
+        <div class="s10-q-dot"></div>
+        <div class="s10-q-label">Q1 2027</div>
+        <div class="s10-q-card">
+          <div class="s10-q-title">团队协作版</div>
+          <div class="s10-q-items">
+            <div class="s10-q-item">团队共享看板</div>
+            <div class="s10-q-item">成员权限管理</div>
+            <div class="s10-q-item">Slack / DingTalk 通知</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="s10-quarter">
+        <div class="s10-q-dot"></div>
+        <div class="s10-q-label">Q2 2027</div>
+        <div class="s10-q-card">
+          <div class="s10-q-title">AI 智能预测</div>
+          <div class="s10-q-items">
+            <div class="s10-q-item">AI 进度预测</div>
+            <div class="s10-q-item">风险提前预警</div>
+            <div class="s10-q-item">智能建议优化</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════ -->
+<!-- SLIDE 11 — Team                                -->
+<!-- ═══════════════════════════════════════════════ -->
+<section class="slide" id="s11">
+  <div class="s11-bg"></div>
+
+  <div class="s11-content">
+    <div class="s11-left">
+      <div class="s11-header">
+        <div class="tag">TEAM</div>
+        <div class="section-title">团队</div>
+        <div class="section-sub">独立开发者 + 开源社区共建</div>
+      </div>
+
+      <div class="s11-dev-card">
+        <div class="s11-avatar">🧑‍💻</div>
+        <div class="s11-dev-info">
+          <div class="s11-dev-name">tlyyxjz</div>
+          <div class="s11-dev-title">独立开发者 · 开源创作者</div>
+          <div class="s11-dev-bio">全栈 Python 开发者，热爱打造轻量、实用的桌面工具。Miku AI 桌面宠物是其将工程效率与二次元美学结合的探索项目。</div>
+          <div class="s11-skills">
+            <div class="s11-skill">Python</div>
+            <div class="s11-skill">Tkinter</div>
+            <div class="s11-skill">CustomTkinter</div>
+            <div class="s11-skill">PyInstaller</div>
+            <div class="s11-skill">Desktop UI</div>
+            <div class="s11-skill">Open Source</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="s11-right">
+      <div class="s11-oss-title">开源共建方式</div>
+      <div class="s11-contrib-cards">
+        <div class="s11-contrib">
+          <div class="s11-contrib-icon">⭐</div>
+          <div>
+            <div class="s11-contrib-title">GitHub Star</div>
+            <div class="s11-contrib-desc">给项目一个 Star，让更多开发者发现它</div>
+          </div>
+        </div>
+        <div class="s11-contrib">
+          <div class="s11-contrib-icon">🐛</div>
+          <div>
+            <div class="s11-contrib-title">提交 Issue</div>
+            <div class="s11-contrib-desc">发现 Bug 或有功能建议，欢迎开 Issue</div>
+          </div>
+        </div>
+        <div class="s11-contrib">
+          <div class="s11-contrib-icon">🔀</div>
+          <div>
+            <div class="s11-contrib-title">Pull Request</div>
+            <div class="s11-contrib-desc">贡献代码、主题或文档，PR 随时欢迎</div>
+          </div>
+        </div>
+        <div class="s11-contrib">
+          <div class="s11-contrib-icon">📢</div>
+          <div>
+            <div class="s11-contrib-title">口碑传播</div>
+            <div class="s11-contrib-desc">分享给你的开发者朋友，共同打磨产品</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════ -->
+<!-- SLIDE 12 — CTA                                 -->
+<!-- ═══════════════════════════════════════════════ -->
+<section class="slide" id="s12">
+  <div class="s12-bg"></div>
+  <div class="s12-grid"></div>
+  <div class="s12-corner tl"></div>
+  <div class="s12-corner tr"></div>
+  <div class="s12-corner bl"></div>
+  <div class="s12-corner br"></div>
+
+  <div class="s12-content">
+    <div class="s12-eyebrow">立即行动 · Take Action Now</div>
+    <div class="s12-title">立即体验</div>
+    <div class="s12-subtitle">让 Miku 守护你的每一个项目里程碑</div>
+
+    <div class="s12-buttons">
+      <div class="s12-btn primary">⭐ GitHub Star</div>
+      <div class="s12-btn secondary">⬇ 下载 v1.0.0 · exe</div>
+    </div>
+
+    <div class="s12-github-url">
+      github.com/<span>tlyyxjz/miku-desktop-pet</span>
+    </div>
+
+    <div class="s12-license">MIT Open Source · Free Forever · MikuDesktopPet-Setup-1.0.0.exe</div>
+  </div>
+</section>
+
+<!-- Page counter -->
+<div id="page-counter">01 / 12</div>
+
+<script>
+const slides = document.querySelectorAll('.slide');
+const counter = document.getElementById('page-counter');
+let current = 0;
+
+function goTo(n) {
+  slides[current].classList.remove('active');
+  current = Math.max(0, Math.min(slides.length - 1, n));
+  slides[current].classList.add('active');
+  counter.textContent = String(current + 1).padStart(2, '0') + ' / ' + String(slides.length).padStart(2, '0');
+}
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight' || e.key === 'ArrowDown') goTo(current + 1);
+  if (e.key === 'ArrowLeft'  || e.key === 'ArrowUp')   goTo(current - 1);
+});
+</script>
+</body>
+</html>
