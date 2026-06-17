@@ -1,0 +1,16 @@
+# 截图（可重新生成）
+*/export/slides/
+
+# 最终产物（二进制，体积大）
+**/*.pptx
+~$*.pptx
+
+# 认证/临时文件
+auth-qr.png
+
+# 本地配置
+.claude/settings.local.json
+
+# Python
+__pycache__/
+*.pyc

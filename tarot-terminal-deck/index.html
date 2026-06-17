@@ -1,0 +1,2237 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=1920">
+<title>TAROT TERMINAL — AI占卜师 Pitch Deck</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --text: #e8d5a3;
+    --amber: #fbbf24;
+    --cyberblue: #7dd3fc;
+    --violet: #a78bfa;
+    --green: #34d399;
+    --red: #ef4444;
+    --card-bg: rgba(251,191,36,0.04);
+    --border: rgba(251,191,36,0.2);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html, body {
+    width: 1920px;
+    height: 1080px;
+    overflow: hidden;
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Noto Sans SC', sans-serif;
+  }
+
+  .slide-wrapper {
+    width: 1920px;
+    height: 1080px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .slide {
+    position: absolute;
+    top: 0; left: 0;
+    width: 1920px;
+    height: 1080px;
+    background: var(--bg);
+    overflow: hidden;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 60px 80px;
+  }
+
+  .slide.active { display: flex; }
+
+  /* Scanline overlay */
+  .slide::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 2px,
+      rgba(0,0,0,0.05) 2px,
+      rgba(0,0,0,0.05) 4px
+    );
+    pointer-events: none;
+    z-index: 100;
+  }
+
+  /* Strong scanline for slide 11 */
+  #slide-11::after {
+    background: repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 2px,
+      rgba(0,0,0,0.12) 2px,
+      rgba(0,0,0,0.12) 4px
+    );
+  }
+
+  /* Slide counter */
+  .counter {
+    position: fixed;
+    bottom: 30px;
+    right: 50px;
+    font-family: 'Courier New', monospace;
+    font-size: 18px;
+    color: rgba(251,191,36,0.5);
+    letter-spacing: 3px;
+    z-index: 999;
+  }
+
+  /* Typography */
+  .slide-headline {
+    font-family: 'Courier New', monospace;
+    text-transform: uppercase;
+    letter-spacing: 3px;
+    color: var(--amber);
+    font-size: 42px;
+    font-weight: bold;
+    margin-bottom: 48px;
+    text-align: center;
+  }
+
+  .cursor-blink {
+    display: inline-block;
+    width: 3px;
+    height: 1em;
+    background: var(--amber);
+    animation: blink 1s step-end infinite;
+    vertical-align: text-bottom;
+    margin-left: 4px;
+  }
+
+  @keyframes blink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0; }
+  }
+
+  /* Cards */
+  .card {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 32px;
+    position: relative;
+  }
+
+  .card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 8px;
+    background: linear-gradient(135deg, rgba(251,191,36,0.03), transparent);
+    pointer-events: none;
+  }
+
+  /* Glow effects */
+  .amber-glow { text-shadow: 0 0 20px rgba(251,191,36,0.6); }
+  .blue-glow { text-shadow: 0 0 20px rgba(125,211,252,0.6); }
+  .violet-glow { text-shadow: 0 0 20px rgba(167,139,250,0.6); }
+  .green-glow { text-shadow: 0 0 20px rgba(52,211,153,0.6); }
+
+  /* ============================================================
+     SLIDE 01 — COVER
+  ============================================================ */
+  #slide-1 {
+    background: radial-gradient(ellipse at center, #0d0d1a 0%, #0a0a0f 70%);
+  }
+
+  #slide-1 canvas {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+  }
+
+  .cover-content {
+    position: relative;
+    z-index: 1;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0;
+  }
+
+  .cover-chinese {
+    font-family: 'Courier New', monospace;
+    font-size: 140px;
+    font-weight: bold;
+    color: var(--amber);
+    letter-spacing: 12px;
+    line-height: 1;
+    text-shadow: 0 0 60px rgba(251,191,36,0.4), 0 0 120px rgba(251,191,36,0.15);
+  }
+
+  .cover-english {
+    font-family: 'Courier New', monospace;
+    font-size: 52px;
+    font-weight: bold;
+    color: var(--cyberblue);
+    letter-spacing: 18px;
+    text-transform: uppercase;
+    margin-top: 8px;
+    text-shadow: 0 0 30px rgba(125,211,252,0.5);
+  }
+
+  .cover-divider {
+    width: 600px;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--amber), transparent);
+    margin: 36px 0;
+  }
+
+  .cover-tagline-zh {
+    font-family: 'Noto Sans SC', sans-serif;
+    font-size: 28px;
+    color: var(--text);
+    opacity: 0.85;
+    letter-spacing: 4px;
+    margin-bottom: 8px;
+  }
+
+  .cover-tagline-en {
+    font-family: 'Courier New', monospace;
+    font-size: 20px;
+    color: rgba(125,211,252,0.7);
+    letter-spacing: 5px;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+
+  .cover-footer {
+    position: absolute;
+    bottom: 50px;
+    left: 0; right: 0;
+    text-align: center;
+    font-family: 'Courier New', monospace;
+    font-size: 16px;
+    color: rgba(232,213,163,0.4);
+    letter-spacing: 4px;
+    z-index: 1;
+  }
+
+  /* Decorative corner elements */
+  .corner {
+    position: absolute;
+    width: 60px;
+    height: 60px;
+    border-color: var(--amber);
+    border-style: solid;
+    opacity: 0.3;
+    z-index: 1;
+  }
+  .corner-tl { top: 40px; left: 40px; border-width: 2px 0 0 2px; }
+  .corner-tr { top: 40px; right: 40px; border-width: 2px 2px 0 0; }
+  .corner-bl { bottom: 40px; left: 40px; border-width: 0 0 2px 2px; }
+  .corner-br { bottom: 40px; right: 40px; border-width: 0 2px 2px 0; }
+
+  /* ============================================================
+     SLIDE 02 — PROBLEM
+  ============================================================ */
+  .problem-stat {
+    font-family: 'Courier New', monospace;
+    font-size: 200px;
+    font-weight: bold;
+    color: var(--amber);
+    line-height: 1;
+    text-shadow: 0 0 80px rgba(251,191,36,0.3);
+    position: absolute;
+    right: 80px;
+    top: 50%;
+    transform: translateY(-50%);
+    opacity: 0.08;
+    pointer-events: none;
+  }
+
+  .problem-stat-center {
+    font-family: 'Courier New', monospace;
+    font-size: 120px;
+    font-weight: bold;
+    color: var(--amber);
+    line-height: 1;
+    text-shadow: 0 0 40px rgba(251,191,36,0.5);
+    text-align: center;
+  }
+
+  .failure-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 24px;
+    width: 100%;
+    margin: 32px 0;
+  }
+
+  .failure-card {
+    background: rgba(239,68,68,0.06);
+    border: 1px solid rgba(239,68,68,0.3);
+    border-radius: 8px;
+    padding: 28px 32px;
+    position: relative;
+  }
+
+  .failure-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: var(--red);
+    opacity: 0.6;
+    border-radius: 8px 8px 0 0;
+  }
+
+  .failure-label {
+    font-family: 'Courier New', monospace;
+    font-size: 22px;
+    color: var(--red);
+    letter-spacing: 2px;
+    margin-bottom: 12px;
+  }
+
+  .failure-desc {
+    font-size: 20px;
+    color: rgba(232,213,163,0.7);
+    line-height: 1.6;
+  }
+
+  .user-quote {
+    font-family: 'Noto Sans SC', sans-serif;
+    font-size: 26px;
+    color: var(--amber);
+    font-style: italic;
+    text-align: center;
+    padding: 28px 60px;
+    border-left: 3px solid rgba(251,191,36,0.4);
+    border-right: 3px solid rgba(251,191,36,0.4);
+    line-height: 1.7;
+  }
+
+  /* ============================================================
+     SLIDE 03 — INSIGHT
+  ============================================================ */
+  .insight-split {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 0;
+    width: 100%;
+    align-items: center;
+    margin: 32px 0;
+  }
+
+  .insight-left, .insight-right {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 24px;
+  }
+
+  .insight-merge {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 120px;
+    gap: 16px;
+  }
+
+  .merge-glow {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    background: radial-gradient(circle, var(--amber), rgba(251,191,36,0.1));
+    box-shadow: 0 0 40px rgba(251,191,36,0.6), 0 0 80px rgba(251,191,36,0.2);
+    animation: pulse-glow 2s ease-in-out infinite;
+  }
+
+  @keyframes pulse-glow {
+    0%, 100% { box-shadow: 0 0 40px rgba(251,191,36,0.6), 0 0 80px rgba(251,191,36,0.2); }
+    50% { box-shadow: 0 0 60px rgba(251,191,36,0.9), 0 0 120px rgba(251,191,36,0.4); }
+  }
+
+  .insight-key {
+    font-size: 22px;
+    color: var(--text);
+    text-align: center;
+    line-height: 1.8;
+    padding: 28px 40px;
+    background: rgba(251,191,36,0.04);
+    border: 1px solid rgba(251,191,36,0.15);
+    border-radius: 8px;
+    max-width: 900px;
+  }
+
+  .academic-callout {
+    font-family: 'Courier New', monospace;
+    font-size: 16px;
+    color: var(--violet);
+    letter-spacing: 2px;
+    text-align: center;
+    margin-top: 24px;
+    padding: 12px 32px;
+    border: 1px solid rgba(167,139,250,0.3);
+    border-radius: 4px;
+    display: inline-block;
+  }
+
+  /* ============================================================
+     SLIDE 04 — DEMO
+  ============================================================ */
+  .flow-diagram {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    width: 100%;
+    margin: 24px 0;
+  }
+
+  .flow-node {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    flex: 1;
+  }
+
+  .flow-node-circle {
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    border: 2px solid var(--amber);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 28px;
+    background: rgba(251,191,36,0.08);
+    box-shadow: 0 0 20px rgba(251,191,36,0.2);
+  }
+
+  .flow-node-label {
+    font-size: 16px;
+    color: var(--text);
+    text-align: center;
+    line-height: 1.4;
+  }
+
+  .flow-node-num {
+    font-family: 'Courier New', monospace;
+    font-size: 12px;
+    color: var(--amber);
+    letter-spacing: 1px;
+  }
+
+  .flow-arrow {
+    color: var(--amber);
+    font-size: 28px;
+    opacity: 0.7;
+    flex-shrink: 0;
+    width: 40px;
+    text-align: center;
+  }
+
+  .phone-mockups {
+    display: flex;
+    gap: 40px;
+    justify-content: center;
+    margin: 20px 0;
+  }
+
+  .phone {
+    width: 200px;
+    height: 360px;
+    border: 2px solid rgba(251,191,36,0.4);
+    border-radius: 28px;
+    background: #0d0d18;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    padding: 16px 12px;
+    box-shadow: 0 0 30px rgba(251,191,36,0.1), inset 0 0 20px rgba(0,0,0,0.5);
+  }
+
+  .phone::before {
+    content: '';
+    position: absolute;
+    top: 10px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 50px;
+    height: 5px;
+    background: rgba(251,191,36,0.3);
+    border-radius: 3px;
+  }
+
+  .phone-screen {
+    margin-top: 20px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .phone-label {
+    font-family: 'Courier New', monospace;
+    font-size: 13px;
+    color: var(--amber);
+    text-align: center;
+    letter-spacing: 1px;
+    margin-top: 8px;
+  }
+
+  .badge-pill {
+    display: inline-block;
+    padding: 6px 18px;
+    border-radius: 999px;
+    border: 1px solid var(--violet);
+    color: var(--violet);
+    font-family: 'Courier New', monospace;
+    font-size: 16px;
+    letter-spacing: 1px;
+    background: rgba(167,139,250,0.08);
+  }
+
+  /* Tarot card animation in phone */
+  .tarot-card-mini {
+    width: 56px;
+    height: 96px;
+    border: 1px solid rgba(251,191,36,0.5);
+    border-radius: 6px;
+    background: linear-gradient(135deg, #1a1020, #0d1520);
+    position: relative;
+    margin: 0 auto;
+    animation: card-float 3s ease-in-out infinite;
+  }
+
+  @keyframes card-float {
+    0%, 100% { transform: translateY(0) rotate(-3deg); }
+    50% { transform: translateY(-6px) rotate(3deg); }
+  }
+
+  .tarot-card-mini::after {
+    content: '★';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    color: var(--amber);
+    font-size: 22px;
+    opacity: 0.7;
+  }
+
+  /* ============================================================
+     SLIDE 05 — FEATURES
+  ============================================================ */
+  .feature-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 32px;
+    width: 100%;
+    max-width: 1600px;
+  }
+
+  .feature-card {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 40px 44px;
+    display: flex;
+    gap: 28px;
+    align-items: flex-start;
+    position: relative;
+    overflow: hidden;
+    transition: border-color 0.3s;
+  }
+
+  .feature-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--amber), transparent);
+    opacity: 0.4;
+  }
+
+  .feature-icon {
+    width: 72px;
+    height: 72px;
+    flex-shrink: 0;
+  }
+
+  .feature-name {
+    font-family: 'Courier New', monospace;
+    font-size: 24px;
+    color: var(--amber);
+    letter-spacing: 2px;
+    margin-bottom: 10px;
+    text-transform: uppercase;
+  }
+
+  .feature-desc {
+    font-size: 20px;
+    color: rgba(232,213,163,0.75);
+    line-height: 1.7;
+  }
+
+  /* ============================================================
+     SLIDE 06 — TECH
+  ============================================================ */
+  .pipeline {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    width: 100%;
+    margin: 32px 0;
+    padding: 0 40px;
+  }
+
+  .pipe-node {
+    flex: 1;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .pipe-box {
+    width: 260px;
+    padding: 24px 20px;
+    border: 1px solid var(--cyberblue);
+    border-radius: 8px;
+    background: rgba(125,211,252,0.04);
+    box-shadow: 0 0 20px rgba(125,211,252,0.1);
+  }
+
+  .pipe-title {
+    font-family: 'Courier New', monospace;
+    font-size: 18px;
+    color: var(--cyberblue);
+    letter-spacing: 2px;
+    margin-bottom: 8px;
+  }
+
+  .pipe-detail {
+    font-family: 'Courier New', monospace;
+    font-size: 13px;
+    color: rgba(232,213,163,0.5);
+    line-height: 1.6;
+  }
+
+  .pipe-arrow {
+    flex-shrink: 0;
+    width: 60px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .stat-cards {
+    display: flex;
+    gap: 32px;
+    justify-content: center;
+    margin: 20px 0;
+  }
+
+  .stat-card {
+    padding: 24px 40px;
+    border-radius: 8px;
+    text-align: center;
+    min-width: 280px;
+  }
+
+  .stat-value {
+    font-family: 'Courier New', monospace;
+    font-size: 52px;
+    font-weight: bold;
+    line-height: 1;
+  }
+
+  .stat-label {
+    font-size: 18px;
+    margin-top: 8px;
+    opacity: 0.75;
+  }
+
+  /* Bar chart */
+  .bar-chart {
+    display: flex;
+    gap: 40px;
+    align-items: flex-end;
+    height: 140px;
+    padding: 0 20px;
+  }
+
+  .bar-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .bar {
+    width: 60px;
+    border-radius: 4px 4px 0 0;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding-top: 6px;
+    font-family: 'Courier New', monospace;
+    font-size: 13px;
+    font-weight: bold;
+  }
+
+  .bar-label {
+    font-size: 14px;
+    color: rgba(232,213,163,0.6);
+    font-family: 'Courier New', monospace;
+    letter-spacing: 1px;
+  }
+
+  /* ============================================================
+     SLIDE 07 — MARKET
+  ============================================================ */
+  .market-layout {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 48px;
+    width: 100%;
+    align-items: center;
+  }
+
+  /* Concentric circles */
+  .concentric-wrapper {
+    position: relative;
+    width: 380px;
+    height: 380px;
+    margin: 0 auto;
+  }
+
+  .circle-ring {
+    position: absolute;
+    border-radius: 50%;
+    border: 2px solid;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding-top: 14px;
+  }
+
+  .ring-label {
+    font-family: 'Courier New', monospace;
+    font-size: 13px;
+    letter-spacing: 1px;
+    text-align: center;
+    line-height: 1.4;
+  }
+
+  /* Positioning matrix */
+  .matrix-wrapper {
+    position: relative;
+    width: 340px;
+    height: 340px;
+    border-left: 2px solid rgba(232,213,163,0.3);
+    border-bottom: 2px solid rgba(232,213,163,0.3);
+    margin: 0 auto;
+  }
+
+  .matrix-dot {
+    position: absolute;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    transform: translate(-50%, 50%);
+  }
+
+  .matrix-dot-label {
+    position: absolute;
+    font-size: 12px;
+    white-space: nowrap;
+    transform: translate(-50%, 50%);
+    color: rgba(232,213,163,0.6);
+    font-family: 'Courier New', monospace;
+  }
+
+  .matrix-axis-label {
+    position: absolute;
+    font-family: 'Courier New', monospace;
+    font-size: 13px;
+    color: rgba(232,213,163,0.5);
+    letter-spacing: 1px;
+  }
+
+  .persona-card {
+    background: rgba(167,139,250,0.06);
+    border: 1px solid rgba(167,139,250,0.3);
+    border-radius: 12px;
+    padding: 32px;
+  }
+
+  .persona-name {
+    font-family: 'Courier New', monospace;
+    font-size: 20px;
+    color: var(--violet);
+    letter-spacing: 2px;
+    margin-bottom: 16px;
+  }
+
+  .persona-pain {
+    font-size: 17px;
+    color: rgba(232,213,163,0.7);
+    line-height: 1.8;
+  }
+
+  /* ============================================================
+     SLIDE 08 — BUSINESS
+  ============================================================ */
+  .pricing-grid {
+    display: flex;
+    gap: 32px;
+    width: 100%;
+    align-items: stretch;
+    margin: 20px 0;
+  }
+
+  .pricing-card {
+    flex: 1;
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 36px 32px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .pricing-card.featured {
+    border-color: var(--amber);
+    box-shadow: 0 0 40px rgba(251,191,36,0.15), inset 0 0 40px rgba(251,191,36,0.03);
+    background: rgba(251,191,36,0.06);
+  }
+
+  .pricing-tier {
+    font-family: 'Courier New', monospace;
+    font-size: 20px;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+
+  .pricing-price {
+    font-family: 'Courier New', monospace;
+    font-size: 42px;
+    font-weight: bold;
+    line-height: 1;
+    color: var(--amber);
+  }
+
+  .pricing-features {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 8px;
+  }
+
+  .pricing-features li {
+    font-size: 17px;
+    color: rgba(232,213,163,0.75);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .pricing-features li::before {
+    content: '›';
+    color: var(--amber);
+    font-size: 20px;
+  }
+
+  /* Donut chart */
+  .donut-wrap {
+    position: relative;
+    width: 200px;
+    height: 200px;
+  }
+
+  /* ============================================================
+     SLIDE 09 — TRACTION
+  ============================================================ */
+  .metric-pills {
+    display: flex;
+    gap: 32px;
+    justify-content: center;
+    margin: 20px 0;
+  }
+
+  .metric-pill {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 32px 40px;
+    text-align: center;
+    min-width: 220px;
+  }
+
+  .metric-number {
+    font-family: 'Courier New', monospace;
+    font-size: 72px;
+    font-weight: bold;
+    line-height: 1;
+  }
+
+  .metric-label {
+    font-size: 17px;
+    color: rgba(232,213,163,0.65);
+    margin-top: 8px;
+  }
+
+  .progress-bar-wrap {
+    width: 700px;
+    margin: 24px auto;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .progress-bar-track {
+    height: 8px;
+    background: rgba(251,191,36,0.1);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+
+  .progress-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--amber), var(--cyberblue));
+    border-radius: 4px;
+    animation: fill-in 1.5s ease-out;
+  }
+
+  @keyframes fill-in {
+    from { width: 0; }
+  }
+
+  .traction-quote {
+    font-family: 'Noto Sans SC', sans-serif;
+    font-size: 28px;
+    color: var(--amber);
+    font-style: italic;
+    text-align: center;
+    line-height: 1.7;
+    max-width: 1000px;
+    margin: 0 auto;
+  }
+
+  /* ============================================================
+     SLIDE 10 — ROADMAP
+  ============================================================ */
+  .timeline-wrap {
+    position: relative;
+    width: 100%;
+    height: 420px;
+    margin: 20px 0;
+  }
+
+  .timeline-line {
+    position: absolute;
+    top: 50%;
+    left: 80px;
+    right: 80px;
+    height: 2px;
+    background: linear-gradient(90deg, var(--amber), var(--cyberblue));
+    transform: translateY(-50%);
+  }
+
+  .milestone {
+    position: absolute;
+    width: 280px;
+    top: 50%;
+  }
+
+  .milestone-dot {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    border: 2px solid var(--amber);
+    background: var(--bg);
+    top: 50%;
+    margin-top: -10px;
+    z-index: 2;
+  }
+
+  .milestone-dot.current {
+    background: var(--amber);
+    box-shadow: 0 0 20px rgba(251,191,36,0.8);
+    animation: pulse-dot 2s ease-in-out infinite;
+  }
+
+  @keyframes pulse-dot {
+    0%, 100% { box-shadow: 0 0 20px rgba(251,191,36,0.8); }
+    50% { box-shadow: 0 0 40px rgba(251,191,36,1), 0 0 60px rgba(251,191,36,0.4); }
+  }
+
+  .milestone-content {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 260px;
+  }
+
+  .milestone-content.above {
+    bottom: 24px;
+    text-align: center;
+  }
+
+  .milestone-content.below {
+    top: 24px;
+    text-align: center;
+  }
+
+  .milestone-quarter {
+    font-family: 'Courier New', monospace;
+    font-size: 18px;
+    letter-spacing: 2px;
+    margin-bottom: 8px;
+  }
+
+  .milestone-features {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .milestone-features li {
+    font-size: 15px;
+    color: rgba(232,213,163,0.7);
+  }
+
+  /* ============================================================
+     SLIDE 11 — TEAM
+  ============================================================ */
+  .team-layout {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 80px;
+    width: 100%;
+    align-items: center;
+  }
+
+  .avatar-wrapper {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 24px;
+  }
+
+  .terminal-box {
+    background: rgba(0,0,0,0.5);
+    border: 1px solid rgba(125,211,252,0.3);
+    border-radius: 8px;
+    padding: 40px 48px;
+    font-family: 'Courier New', monospace;
+    width: 100%;
+  }
+
+  .terminal-title-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 24px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid rgba(125,211,252,0.15);
+  }
+
+  .terminal-dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+  }
+
+  .terminal-line {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 14px;
+    font-size: 18px;
+    line-height: 1.6;
+  }
+
+  .terminal-key {
+    color: var(--cyberblue);
+    white-space: nowrap;
+  }
+
+  .terminal-val {
+    color: var(--text);
+  }
+
+  .terminal-prompt {
+    color: var(--green);
+    flex-shrink: 0;
+  }
+
+  /* ============================================================
+     SLIDE 12 — CTA
+  ============================================================ */
+  .cta-layout {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 80px;
+    width: 100%;
+    align-items: center;
+  }
+
+  .qr-wrapper {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
+  }
+
+  .qr-frame {
+    width: 280px;
+    height: 280px;
+    border: 3px solid var(--amber);
+    border-radius: 12px;
+    padding: 16px;
+    background: #0d0d18;
+    box-shadow: 0 0 40px rgba(251,191,36,0.2);
+    position: relative;
+  }
+
+  .ask-section {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  .ask-label {
+    font-family: 'Courier New', monospace;
+    font-size: 22px;
+    color: var(--amber);
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+
+  .ask-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .ask-list li {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    font-size: 22px;
+    color: var(--text);
+  }
+
+  .ask-list li::before {
+    content: '▶';
+    color: var(--amber);
+    font-size: 14px;
+  }
+
+  .closing-quote {
+    font-family: 'Noto Sans SC', sans-serif;
+    font-size: 32px;
+    color: var(--amber);
+    font-style: italic;
+    text-align: center;
+    letter-spacing: 3px;
+    text-shadow: 0 0 30px rgba(251,191,36,0.4);
+    margin-top: 40px;
+    padding-top: 32px;
+    border-top: 1px solid rgba(251,191,36,0.2);
+    width: 100%;
+  }
+
+  /* Tarot watermark */
+  .tarot-watermark {
+    position: absolute;
+    right: 80px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 300px;
+    height: 480px;
+    border: 2px solid rgba(251,191,36,0.08);
+    border-radius: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 0;
+  }
+
+  /* Utility */
+  .flex-center { display: flex; align-items: center; justify-content: center; }
+  .flex-col { display: flex; flex-direction: column; }
+  .text-center { text-align: center; }
+  .w-full { width: 100%; }
+
+  /* Hex grid decoration */
+  .hex-bg {
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(251,191,36,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(251,191,36,0.03) 1px, transparent 1px);
+    background-size: 60px 60px;
+    pointer-events: none;
+    z-index: 0;
+  }
+</style>
+</head>
+<body>
+
+<div class="slide-wrapper">
+
+  <!-- ============================================================
+       SLIDE 01 — COVER
+  ============================================================ -->
+  <section class="slide active" id="slide-1">
+    <canvas id="particles"></canvas>
+    <div class="corner corner-tl"></div>
+    <div class="corner corner-tr"></div>
+    <div class="corner corner-bl"></div>
+    <div class="corner corner-br"></div>
+
+    <div class="cover-content">
+      <div class="cover-chinese amber-glow">AI占卜师</div>
+      <div class="cover-english">TAROT TERMINAL</div>
+      <div class="cover-divider"></div>
+      <div class="cover-tagline-zh">当东方玄学遇见赛博朋克 AI</div>
+      <div class="cover-tagline-en">When Eastern Mysticism Meets Cyberpunk AI<span class="cursor-blink"></span></div>
+    </div>
+
+    <div class="cover-footer">[创始人姓名] &nbsp;·&nbsp; 2025</div>
+  </section>
+
+  <!-- ============================================================
+       SLIDE 02 — THE PROBLEM
+  ============================================================ -->
+  <section class="slide" id="slide-2">
+    <div class="hex-bg"></div>
+
+    <div style="position:relative;z-index:1;width:100%;display:flex;flex-direction:column;align-items:center;gap:20px;">
+      <div class="slide-headline">2.5亿次焦虑决策，零个好工具</div>
+
+      <div style="display:flex;align-items:center;gap:16px;margin-bottom:8px;">
+        <div class="problem-stat-center amber-glow">68%</div>
+        <div style="font-size:24px;color:rgba(232,213,163,0.7);max-width:380px;line-height:1.6;">
+          中国Z世代城市居民<br>每天经历决策焦虑<br>
+          <span style="font-family:'Courier New',monospace;font-size:15px;color:rgba(251,191,36,0.5);">— 2024 QuestMobile Report</span>
+        </div>
+      </div>
+
+      <div class="failure-grid" style="max-width:1600px;">
+        <div class="failure-card">
+          <div class="failure-label">算命 APP</div>
+          <div class="failure-desc">「解读太模糊，无法指导行动」<br>每日运势 = 随机励志语</div>
+        </div>
+        <div class="failure-card">
+          <div class="failure-label">心理咨询</div>
+          <div class="failure-desc">「污名化 + ¥500/小时成本」<br>门槛过高，学生无法负担</div>
+        </div>
+        <div class="failure-card">
+          <div class="failure-label">写日记</div>
+          <div class="failure-desc">「空白页焦虑，缺乏结构」<br>70% 的人坚持不过一周</div>
+        </div>
+      </div>
+
+      <div class="user-quote" style="max-width:1200px;">
+        「我不需要答案，我需要一个能帮我想清楚的结构」
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       SLIDE 03 — THE INSIGHT
+  ============================================================ -->
+  <section class="slide" id="slide-3">
+    <div class="slide-headline">仪式创造反思的许可</div>
+
+    <div class="insight-split" style="max-width:1700px;">
+      <!-- Left: Ancient tarot SVG -->
+      <div class="insight-left">
+        <svg width="280" height="280" viewBox="0 0 280 280" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <!-- Tarot card frame -->
+          <rect x="60" y="20" width="160" height="240" rx="10" stroke="#fbbf24" stroke-width="1.5" fill="rgba(251,191,36,0.04)"/>
+          <rect x="72" y="32" width="136" height="216" rx="6" stroke="rgba(251,191,36,0.3)" stroke-width="1" fill="none"/>
+          <!-- Sun symbol -->
+          <circle cx="140" cy="100" r="32" stroke="#fbbf24" stroke-width="1.5" fill="none"/>
+          <circle cx="140" cy="100" r="12" fill="rgba(251,191,36,0.2)" stroke="#fbbf24" stroke-width="1"/>
+          <!-- Sun rays -->
+          <line x1="140" y1="56" x2="140" y2="48" stroke="#fbbf24" stroke-width="1.5"/>
+          <line x1="140" y1="144" x2="140" y2="152" stroke="#fbbf24" stroke-width="1.5"/>
+          <line x1="96" y1="100" x2="88" y2="100" stroke="#fbbf24" stroke-width="1.5"/>
+          <line x1="184" y1="100" x2="192" y2="100" stroke="#fbbf24" stroke-width="1.5"/>
+          <line x1="109" y1="69" x2="103" y2="63" stroke="#fbbf24" stroke-width="1.5"/>
+          <line x1="171" y1="131" x2="177" y2="137" stroke="#fbbf24" stroke-width="1.5"/>
+          <line x1="171" y1="69" x2="177" y2="63" stroke="#fbbf24" stroke-width="1.5"/>
+          <line x1="109" y1="131" x2="103" y2="137" stroke="#fbbf24" stroke-width="1.5"/>
+          <!-- Text lines on card -->
+          <line x1="90" y1="175" x2="190" y2="175" stroke="rgba(251,191,36,0.3)" stroke-width="1"/>
+          <line x1="100" y1="190" x2="180" y2="190" stroke="rgba(251,191,36,0.2)" stroke-width="1"/>
+          <line x1="110" y1="205" x2="170" y2="205" stroke="rgba(251,191,36,0.15)" stroke-width="1"/>
+          <!-- Stars at corners -->
+          <text x="72" y="62" fill="rgba(251,191,36,0.5)" font-size="14">✦</text>
+          <text x="188" y="62" fill="rgba(251,191,36,0.5)" font-size="14">✦</text>
+          <text x="72" y="238" fill="rgba(251,191,36,0.5)" font-size="14">✦</text>
+          <text x="188" y="238" fill="rgba(251,191,36,0.5)" font-size="14">✦</text>
+        </svg>
+        <div style="font-family:'Courier New',monospace;font-size:16px;color:rgba(251,191,36,0.5);letter-spacing:3px;margin-top:12px;">ANCIENT RITUAL</div>
+      </div>
+
+      <!-- Center merge -->
+      <div class="insight-merge">
+        <div style="width:2px;height:60px;background:linear-gradient(180deg,transparent,rgba(251,191,36,0.5));"></div>
+        <div class="merge-glow"></div>
+        <div style="font-family:'Courier New',monospace;font-size:13px;color:var(--amber);letter-spacing:2px;text-align:center;">×</div>
+        <div style="width:2px;height:60px;background:linear-gradient(180deg,rgba(125,211,252,0.5),transparent);"></div>
+      </div>
+
+      <!-- Right: Neural network SVG -->
+      <div class="insight-right">
+        <svg width="280" height="280" viewBox="0 0 280 280" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <!-- Layer 1 nodes -->
+          <circle cx="40" cy="90" r="16" stroke="#7dd3fc" stroke-width="1.5" fill="rgba(125,211,252,0.06)"/>
+          <circle cx="40" cy="140" r="16" stroke="#7dd3fc" stroke-width="1.5" fill="rgba(125,211,252,0.06)"/>
+          <circle cx="40" cy="190" r="16" stroke="#7dd3fc" stroke-width="1.5" fill="rgba(125,211,252,0.06)"/>
+          <!-- Layer 2 nodes -->
+          <circle cx="140" cy="70" r="18" stroke="#a78bfa" stroke-width="1.5" fill="rgba(167,139,250,0.08)"/>
+          <circle cx="140" cy="140" r="18" stroke="#a78bfa" stroke-width="1.5" fill="rgba(167,139,250,0.08)"/>
+          <circle cx="140" cy="210" r="18" stroke="#a78bfa" stroke-width="1.5" fill="rgba(167,139,250,0.08)"/>
+          <!-- Layer 3 nodes -->
+          <circle cx="240" cy="100" r="20" stroke="#fbbf24" stroke-width="1.5" fill="rgba(251,191,36,0.08)"/>
+          <circle cx="240" cy="180" r="20" stroke="#fbbf24" stroke-width="1.5" fill="rgba(251,191,36,0.08)"/>
+          <!-- Connections L1→L2 -->
+          <line x1="56" y1="90" x2="122" y2="75" stroke="rgba(125,211,252,0.25)" stroke-width="1"/>
+          <line x1="56" y1="90" x2="122" y2="140" stroke="rgba(125,211,252,0.15)" stroke-width="1"/>
+          <line x1="56" y1="140" x2="122" y2="70" stroke="rgba(125,211,252,0.15)" stroke-width="1"/>
+          <line x1="56" y1="140" x2="122" y2="140" stroke="rgba(125,211,252,0.25)" stroke-width="1"/>
+          <line x1="56" y1="140" x2="122" y2="210" stroke="rgba(125,211,252,0.15)" stroke-width="1"/>
+          <line x1="56" y1="190" x2="122" y2="140" stroke="rgba(125,211,252,0.15)" stroke-width="1"/>
+          <line x1="56" y1="190" x2="122" y2="210" stroke="rgba(125,211,252,0.25)" stroke-width="1"/>
+          <!-- Connections L2→L3 -->
+          <line x1="158" y1="75" x2="220" y2="102" stroke="rgba(167,139,250,0.3)" stroke-width="1"/>
+          <line x1="158" y1="140" x2="220" y2="105" stroke="rgba(167,139,250,0.2)" stroke-width="1"/>
+          <line x1="158" y1="140" x2="220" y2="175" stroke="rgba(167,139,250,0.2)" stroke-width="1"/>
+          <line x1="158" y1="210" x2="220" y2="178" stroke="rgba(167,139,250,0.3)" stroke-width="1"/>
+          <!-- Inner dots -->
+          <circle cx="140" cy="140" r="6" fill="#a78bfa" opacity="0.6"/>
+          <circle cx="240" cy="140" r="8" fill="#fbbf24" opacity="0.4"/>
+        </svg>
+        <div style="font-family:'Courier New',monospace;font-size:16px;color:rgba(125,211,252,0.5);letter-spacing:3px;margin-top:12px;">AI NEURAL ENGINE</div>
+      </div>
+    </div>
+
+    <div class="insight-key">
+      塔罗不是占卜未来——它是投射内心的镜子。仪式降低认知防御，让真实想法浮现。
+    </div>
+
+    <div class="academic-callout">
+      Jung's Archetypal Theory × Structured Narrative Projection
+    </div>
+  </section>
+
+  <!-- ============================================================
+       SLIDE 04 — PRODUCT DEMO
+  ============================================================ -->
+  <section class="slide" id="slide-4">
+    <div class="slide-headline">6步仪式，一次深刻回答</div>
+
+    <div class="flow-diagram" style="max-width:1700px;padding:0 20px;">
+      <div class="flow-node">
+        <div class="flow-node-circle">🔮</div>
+        <div class="flow-node-num">01</div>
+        <div class="flow-node-label">提出困惑</div>
+      </div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-node">
+        <div class="flow-node-circle">🃏</div>
+        <div class="flow-node-num">02</div>
+        <div class="flow-node-label">仪式洗牌</div>
+      </div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-node">
+        <div class="flow-node-circle">✨</div>
+        <div class="flow-node-num">03</div>
+        <div class="flow-node-label">直觉抽牌</div>
+      </div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-node">
+        <div class="flow-node-circle">🌟</div>
+        <div class="flow-node-num">04</div>
+        <div class="flow-node-label">AI神谕解读</div>
+      </div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-node">
+        <div class="flow-node-circle">📖</div>
+        <div class="flow-node-num">05</div>
+        <div class="flow-node-label">记录心情</div>
+      </div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-node">
+        <div class="flow-node-circle">🔄</div>
+        <div class="flow-node-num">06</div>
+        <div class="flow-node-label">历史回溯</div>
+      </div>
+    </div>
+
+    <div class="phone-mockups">
+      <!-- Phone 1: Card spread -->
+      <div style="display:flex;flex-direction:column;align-items:center;gap:12px;">
+        <div class="phone">
+          <div class="phone-screen" style="align-items:center;justify-content:center;gap:16px;">
+            <div style="display:flex;gap:8px;margin-top:20px;">
+              <div style="width:44px;height:74px;border:1px solid rgba(251,191,36,0.4);border-radius:5px;background:linear-gradient(135deg,#1a1020,#0d1520);transform:rotate(-8deg);animation:card-float 3.2s ease-in-out infinite;"></div>
+              <div class="tarot-card-mini"></div>
+              <div style="width:44px;height:74px;border:1px solid rgba(251,191,36,0.4);border-radius:5px;background:linear-gradient(135deg,#1a1020,#0d1520);transform:rotate(8deg);animation:card-float 2.8s ease-in-out infinite;"></div>
+            </div>
+            <div style="font-family:'Courier New',monospace;font-size:10px;color:rgba(125,211,252,0.7);text-align:center;letter-spacing:1px;">THE STAR<br>逆位</div>
+            <div style="width:120px;height:1px;background:rgba(251,191,36,0.2);"></div>
+            <div style="font-size:9px;color:rgba(232,213,163,0.5);text-align:center;padding:0 8px;">点击任意牌<br>开始解读</div>
+          </div>
+        </div>
+        <div class="phone-label">牌阵展开</div>
+      </div>
+
+      <!-- Phone 2: AI personas -->
+      <div style="display:flex;flex-direction:column;align-items:center;gap:12px;">
+        <div class="phone">
+          <div class="phone-screen" style="margin-top:24px;">
+            <div style="font-family:'Courier New',monospace;font-size:9px;color:var(--amber);letter-spacing:1px;margin-bottom:8px;">8种AI解读视角</div>
+            <div style="display:flex;flex-direction:column;gap:5px;">
+              <div style="font-size:10px;color:var(--cyberblue);">▸ 智慧长者视角</div>
+              <div style="font-size:10px;color:var(--cyberblue);">▸ 赛博神谕模式</div>
+              <div style="font-size:10px;color:var(--cyberblue);">▸ 荣格心理分析</div>
+              <div style="font-size:10px;color:var(--cyberblue);">▸ 禅宗顿悟风格</div>
+              <div style="font-size:10px;color:var(--cyberblue);">▸ 职场教练模式</div>
+              <div style="font-size:10px;color:var(--cyberblue);">▸ 情感支持角色</div>
+              <div style="font-size:10px;color:var(--cyberblue);">▸ 理性分析师</div>
+              <div style="font-size:10px;color:var(--cyberblue);">▸ 诗性哲学家</div>
+            </div>
+          </div>
+        </div>
+        <div class="phone-label">AI人格选择</div>
+      </div>
+
+      <!-- Phone 3: Calendar heatmap -->
+      <div style="display:flex;flex-direction:column;align-items:center;gap:12px;">
+        <div class="phone">
+          <div class="phone-screen" style="margin-top:20px;">
+            <div style="font-family:'Courier New',monospace;font-size:9px;color:var(--amber);letter-spacing:1px;margin-bottom:10px;text-align:center;">命运历史</div>
+            <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:3px;">
+              <!-- 4 weeks of heatmap cells -->
+              <div style="height:16px;background:rgba(251,191,36,0.6);border-radius:2px;"></div>
+              <div style="height:16px;background:rgba(251,191,36,0.2);border-radius:2px;"></div>
+              <div style="height:16px;background:rgba(251,191,36,0.8);border-radius:2px;"></div>
+              <div style="height:16px;background:rgba(251,191,36,0.1);border-radius:2px;"></div>
+              <div style="height:16px;background:rgba(251,191,36,0.5);border-radius:2px;"></div>
+              <div style="height:16px;background:rgba(251,191,36,0.3);border-radius:2px;"></div>
+              <div style="height:16px;background:rgba(251,191,36,0.7);border-radius:2px;"></div>
+              <div style="height:16px;background:rgba(251,191,36,0.4);border-radius:2px;"></div>
+              <div style="height:16px;background:rgba(251,191,36,0.9);border-radius:2px;"></div>
+              <div style="height:16px;background:rgba(251,191,36,0.2);border-radius:2px;"></div>
+              <div style="height:16px;background:rgba(251,191,36,0.6);border-radius:2px;"></div>
+              <div style="height:16px;background:rgba(251,191,36,0.1);border-radius:2px;"></div>
+              <div style="height:16px;background:rgba(251,191,36,0.8);border-radius:2px;"></div>
+              <div style="height:16px;background:rgba(251,191,36,0.3);border-radius:2px;"></div>
+              <div style="height:16px;background:rgba(167,139,250,0.5);border-radius:2px;"></div>
+              <div style="height:16px;background:rgba(251,191,36,0.6);border-radius:2px;"></div>
+              <div style="height:16px;background:rgba(125,211,252,0.4);border-radius:2px;"></div>
+              <div style="height:16px;background:rgba(251,191,36,0.2);border-radius:2px;"></div>
+              <div style="height:16px;background:rgba(251,191,36,0.7);border-radius:2px;"></div>
+              <div style="height:16px;background:rgba(251,191,36,0.5);border-radius:2px;"></div>
+              <div style="height:16px;background:rgba(251,191,36,0.9);border-radius:2px;"></div>
+              <div style="height:16px;background:rgba(251,191,36,0.3);border-radius:2px;"></div>
+              <div style="height:16px;background:rgba(251,191,36,0.1);border-radius:2px;"></div>
+              <div style="height:16px;background:rgba(251,191,36,0.6);border-radius:2px;"></div>
+              <div style="height:16px;background:rgba(167,139,250,0.3);border-radius:2px;"></div>
+              <div style="height:16px;background:rgba(251,191,36,0.4);border-radius:2px;"></div>
+              <div style="height:16px;background:rgba(251,191,36,0.8);border-radius:2px;"></div>
+              <div style="height:16px;background:rgba(251,191,36,0.2);border-radius:2px;"></div>
+            </div>
+            <div style="font-size:9px;color:rgba(232,213,163,0.4);text-align:center;margin-top:8px;">42次占卜 · 本月</div>
+          </div>
+        </div>
+        <div class="phone-label">命运历史</div>
+      </div>
+    </div>
+
+    <div style="display:flex;gap:20px;justify-content:center;margin-top:8px;">
+      <span class="badge-pill">「8种AI人格」</span>
+      <span class="badge-pill">「个人命运数据库」</span>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       SLIDE 05 — CORE FEATURES
+  ============================================================ -->
+  <section class="slide" id="slide-5">
+    <div class="slide-headline">不是 APP，是神谕体验</div>
+
+    <div class="feature-grid">
+      <!-- Card 1 -->
+      <div class="feature-card">
+        <svg class="feature-icon" viewBox="0 0 72 72" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="12" y="6" width="48" height="60" rx="6" stroke="#fbbf24" stroke-width="1.5" fill="rgba(251,191,36,0.05)"/>
+          <circle cx="36" cy="36" r="14" stroke="#fbbf24" stroke-width="1" fill="none"/>
+          <circle cx="36" cy="36" r="6" fill="rgba(251,191,36,0.3)"/>
+          <line x1="36" y1="14" x2="36" y2="8" stroke="#fbbf24" stroke-width="1"/>
+          <line x1="36" y1="64" x2="36" y2="58" stroke="#fbbf24" stroke-width="1"/>
+          <line x1="14" y1="36" x2="8" y2="36" stroke="#fbbf24" stroke-width="1"/>
+          <line x1="64" y1="36" x2="58" y2="36" stroke="#fbbf24" stroke-width="1"/>
+          <text x="18" y="20" fill="rgba(251,191,36,0.4)" font-size="10">☽</text>
+          <text x="48" y="66" fill="rgba(251,191,36,0.4)" font-size="10">☀</text>
+        </svg>
+        <div>
+          <div class="feature-name">仪式化 UX</div>
+          <div class="feature-desc">「洗牌→抽牌→揭示」三段式沉浸体验，每次使用都是一场与内心的对话</div>
+        </div>
+      </div>
+
+      <!-- Card 2 -->
+      <div class="feature-card">
+        <svg class="feature-icon" viewBox="0 0 72 72" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <polygon points="36,8 56,56 16,56" stroke="#fbbf24" stroke-width="1.5" fill="rgba(251,191,36,0.04)"/>
+          <circle cx="36" cy="38" r="10" stroke="#7dd3fc" stroke-width="1" fill="rgba(125,211,252,0.06)"/>
+          <line x1="30" y1="44" x2="20" y2="56" stroke="rgba(125,211,252,0.4)" stroke-width="1"/>
+          <line x1="42" y1="44" x2="52" y2="56" stroke="rgba(125,211,252,0.4)" stroke-width="1"/>
+          <line x1="36" y1="28" x2="36" y2="16" stroke="rgba(125,211,252,0.4)" stroke-width="1"/>
+          <circle cx="36" cy="38" r="3" fill="#7dd3fc" opacity="0.6"/>
+        </svg>
+        <div>
+          <div class="feature-name">AI 神谕引擎</div>
+          <div class="feature-desc">DeepSeek 驱动，8种解读视角，¥0.003/次<br>成本极低，体验极深</div>
+        </div>
+      </div>
+
+      <!-- Card 3 -->
+      <div class="feature-card">
+        <svg class="feature-icon" viewBox="0 0 72 72" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="10" y="10" width="52" height="52" rx="4" stroke="#a78bfa" stroke-width="1.5" fill="rgba(167,139,250,0.04)"/>
+          <line x1="10" y1="26" x2="62" y2="26" stroke="rgba(167,139,250,0.3)" stroke-width="1"/>
+          <line x1="10" y1="42" x2="62" y2="42" stroke="rgba(167,139,250,0.3)" stroke-width="1"/>
+          <line x1="26" y1="10" x2="26" y2="62" stroke="rgba(167,139,250,0.3)" stroke-width="1"/>
+          <line x1="42" y1="10" x2="42" y2="62" stroke="rgba(167,139,250,0.3)" stroke-width="1"/>
+          <rect x="27" y="27" width="14" height="14" rx="2" fill="rgba(167,139,250,0.2)" stroke="#a78bfa" stroke-width="1"/>
+          <circle cx="18" cy="18" r="3" fill="rgba(167,139,250,0.4)"/>
+          <circle cx="54" cy="54" r="3" fill="rgba(167,139,250,0.4)"/>
+        </svg>
+        <div>
+          <div class="feature-name">命运数据库</div>
+          <div class="feature-desc">78张牌百科 + 个人历史存档 + 模式洞察<br>记录你的成长轨迹</div>
+        </div>
+      </div>
+
+      <!-- Card 4 -->
+      <div class="feature-card">
+        <svg class="feature-icon" viewBox="0 0 72 72" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="16" y="16" width="40" height="40" rx="8" stroke="#34d399" stroke-width="1.5" fill="rgba(52,211,153,0.04)"/>
+          <path d="M28 36 L33 41 L44 30" stroke="#34d399" stroke-width="2" fill="none" stroke-linecap="round"/>
+          <!-- Wifi-like signals -->
+          <path d="M36 14 C30 10, 42 10, 36 14" stroke="rgba(52,211,153,0.5)" stroke-width="1.5" fill="none"/>
+          <path d="M36 10 C26 4, 46 4, 36 10" stroke="rgba(52,211,153,0.25)" stroke-width="1.5" fill="none"/>
+          <!-- Lock icon -->
+          <rect x="30" y="54" width="12" height="10" rx="2" stroke="rgba(52,211,153,0.5)" stroke-width="1" fill="none"/>
+          <path d="M33 54 L33 51 C33 49 39 49 39 51 L39 54" stroke="rgba(52,211,153,0.5)" stroke-width="1" fill="none"/>
+        </svg>
+        <div>
+          <div class="feature-name">离线 PWA</div>
+          <div class="feature-desc">零网络延迟，手机可安装，数据本地加密<br>你的秘密只属于你</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       SLIDE 06 — TECH ARCHITECTURE
+  ============================================================ -->
+  <section class="slide" id="slide-6">
+    <div class="hex-bg"></div>
+    <div style="position:relative;z-index:1;width:100%;display:flex;flex-direction:column;align-items:center;gap:16px;">
+      <div class="slide-headline">零框架 · 最快速度 · ¥1/天</div>
+
+      <div class="pipeline" style="max-width:1700px;">
+        <div class="pipe-node">
+          <div class="pipe-box">
+            <div class="pipe-title">BROWSER</div>
+            <div style="font-size:13px;color:rgba(232,213,163,0.5);margin-bottom:6px;font-family:'Courier New',monospace;">Vanilla JS</div>
+            <div class="pipe-detail">零依赖<br>Service Worker<br>IndexedDB 存储<br>Canvas 动画</div>
+          </div>
+        </div>
+        <div class="pipe-arrow">
+          <svg width="60" height="24" viewBox="0 0 60 24">
+            <line x1="0" y1="12" x2="48" y2="12" stroke="#7dd3fc" stroke-width="2"/>
+            <polygon points="48,6 60,12 48,18" fill="#7dd3fc"/>
+          </svg>
+        </div>
+        <div class="pipe-node">
+          <div class="pipe-box">
+            <div class="pipe-title">CLOUDFLARE</div>
+            <div style="font-size:13px;color:rgba(232,213,163,0.5);margin-bottom:6px;font-family:'Courier New',monospace;">Edge CDN</div>
+            <div class="pipe-detail">全球 300+ 节点<br>静态资源缓存<br>DDoS 防护<br>SSL 终止</div>
+          </div>
+        </div>
+        <div class="pipe-arrow">
+          <svg width="60" height="24" viewBox="0 0 60 24">
+            <line x1="0" y1="12" x2="48" y2="12" stroke="#7dd3fc" stroke-width="2"/>
+            <polygon points="48,6 60,12 48,18" fill="#7dd3fc"/>
+          </svg>
+        </div>
+        <div class="pipe-node">
+          <div class="pipe-box">
+            <div class="pipe-title">NETLIFY</div>
+            <div style="font-size:13px;color:rgba(232,213,163,0.5);margin-bottom:6px;font-family:'Courier New',monospace;">Functions</div>
+            <div class="pipe-detail">Serverless<br>API 代理层<br>密钥保护<br>按需计费</div>
+          </div>
+        </div>
+        <div class="pipe-arrow">
+          <svg width="60" height="24" viewBox="0 0 60 24">
+            <line x1="0" y1="12" x2="48" y2="12" stroke="#7dd3fc" stroke-width="2"/>
+            <polygon points="48,6 60,12 48,18" fill="#7dd3fc"/>
+          </svg>
+        </div>
+        <div class="pipe-node">
+          <div class="pipe-box">
+            <div class="pipe-title">DEEPSEEK</div>
+            <div style="font-size:13px;color:rgba(232,213,163,0.5);margin-bottom:6px;font-family:'Courier New',monospace;">API</div>
+            <div class="pipe-detail">¥0.003 / 次<br>128K 上下文<br>中文优化<br>稳定 SLA</div>
+          </div>
+        </div>
+      </div>
+
+      <div style="display:flex;gap:48px;align-items:center;justify-content:center;width:100%;max-width:1400px;">
+        <div class="stat-cards">
+          <div class="stat-card" style="background:rgba(52,211,153,0.06);border:1px solid rgba(52,211,153,0.3);">
+            <div class="stat-value" style="color:var(--green);">LCP &lt;1.2s</div>
+            <div class="stat-label">比 React 竞品快 40%</div>
+          </div>
+          <div class="stat-card" style="background:rgba(251,191,36,0.06);border:1px solid rgba(251,191,36,0.3);">
+            <div class="stat-value" style="color:var(--amber);">¥30/月</div>
+            <div class="stat-label">全部基础设施成本</div>
+          </div>
+        </div>
+
+        <!-- Mini bar chart -->
+        <div style="display:flex;flex-direction:column;gap:12px;align-items:center;">
+          <div style="font-family:'Courier New',monospace;font-size:14px;color:rgba(232,213,163,0.5);letter-spacing:2px;">成本对比</div>
+          <div class="bar-chart" style="align-items:flex-end;">
+            <div class="bar-item">
+              <div class="bar" style="height:120px;background:rgba(239,68,68,0.3);border:1px solid rgba(239,68,68,0.5);color:var(--red);">¥3000</div>
+              <div class="bar-label" style="color:var(--red);">竞品</div>
+            </div>
+            <div class="bar-item">
+              <div class="bar" style="height:12px;background:rgba(52,211,153,0.3);border:1px solid rgba(52,211,153,0.5);color:var(--green);align-items:flex-end;padding-top:0;padding-bottom:6px;">¥30</div>
+              <div class="bar-label" style="color:var(--green);">我们</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       SLIDE 07 — MARKET
+  ============================================================ -->
+  <section class="slide" id="slide-7">
+    <div class="slide-headline">¥470亿市场，尚未被服务</div>
+
+    <div class="market-layout" style="max-width:1700px;width:100%;">
+      <!-- Concentric circles TAM/SAM/SOM -->
+      <div style="display:flex;flex-direction:column;align-items:center;gap:16px;">
+        <div class="concentric-wrapper" style="width:360px;height:360px;">
+          <!-- TAM -->
+          <div class="circle-ring" style="inset:0;border-color:rgba(251,191,36,0.25);background:rgba(251,191,36,0.03);">
+            <div class="ring-label" style="color:rgba(251,191,36,0.6);">TAM<br>¥470亿<br><span style="font-size:10px;opacity:0.7;">全球身心健康APP</span></div>
+          </div>
+          <!-- SAM -->
+          <div class="circle-ring" style="inset:50px;border-color:rgba(125,211,252,0.35);background:rgba(125,211,252,0.04);">
+            <div class="ring-label" style="color:rgba(125,211,252,0.7);">SAM<br>¥47亿<br><span style="font-size:10px;opacity:0.7;">中国Z世代</span></div>
+          </div>
+          <!-- SOM -->
+          <div class="circle-ring" style="inset:110px;border-color:rgba(167,139,250,0.5);background:rgba(167,139,250,0.08);">
+            <div class="ring-label" style="color:var(--violet);">SOM<br>¥4.7亿</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Positioning matrix -->
+      <div style="display:flex;flex-direction:column;align-items:center;gap:12px;">
+        <div style="font-family:'Courier New',monospace;font-size:14px;color:rgba(232,213,163,0.5);letter-spacing:2px;margin-bottom:8px;">竞品定位图</div>
+        <div style="position:relative;">
+          <div class="matrix-wrapper">
+            <!-- Axis labels -->
+            <div class="matrix-axis-label" style="bottom:-28px;left:50%;transform:translateX(-50%);">AI深度 →</div>
+            <div class="matrix-axis-label" style="top:50%;left:-72px;transform:translateY(-50%) rotate(-90deg);">仪式体验 ↑</div>
+
+            <!-- Competitor dots -->
+            <div class="matrix-dot" style="left:20%;bottom:20%;background:var(--red);"></div>
+            <div class="matrix-dot-label" style="left:20%;bottom:20%;margin-bottom:20px;margin-left:-20px;font-size:11px;color:rgba(232,213,163,0.5);">星座App</div>
+
+            <div class="matrix-dot" style="left:50%;bottom:28%;background:rgba(239,68,68,0.6);"></div>
+            <div class="matrix-dot-label" style="left:50%;bottom:28%;margin-bottom:20px;margin-left:-24px;font-size:11px;color:rgba(232,213,163,0.5);">心理测试</div>
+
+            <div class="matrix-dot" style="left:22%;bottom:55%;background:rgba(125,211,252,0.6);"></div>
+            <div class="matrix-dot-label" style="left:22%;bottom:55%;margin-bottom:20px;margin-left:-20px;font-size:11px;color:rgba(232,213,163,0.5);">冥想App</div>
+
+            <!-- Our dot -->
+            <div class="matrix-dot" style="left:88%;bottom:88%;background:var(--amber);box-shadow:0 0 20px rgba(251,191,36,0.8);width:20px;height:20px;animation:pulse-dot 2s infinite;"></div>
+            <div class="matrix-dot-label" style="left:88%;bottom:88%;margin-bottom:26px;margin-left:-60px;font-size:12px;color:var(--amber);font-weight:bold;">TAROT TERMINAL</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Persona card -->
+      <div class="persona-card">
+        <div class="persona-name">林佳 · 24岁 · 上海 UX 设计师</div>
+        <div style="width:40px;height:1px;background:rgba(167,139,250,0.4);margin-bottom:16px;"></div>
+        <div class="persona-pain">
+          <div style="margin-bottom:10px;">💼 日均需要做 15+ 个决策</div>
+          <div style="margin-bottom:10px;">😰 「选择恐惧症」影响睡眠</div>
+          <div style="margin-bottom:10px;">📱 刷星座 App 但不信任内容</div>
+          <div style="margin-bottom:10px;">💬 经常深夜问朋友「我该怎么办」</div>
+          <div style="margin-bottom:10px;">🎨 热爱东方美学与赛博朋克</div>
+          <div style="margin-top:16px;padding:12px;background:rgba(167,139,250,0.08);border-radius:6px;font-family:'Courier New',monospace;font-size:14px;color:rgba(167,139,250,0.8);">
+            愿意付费 ¥25/月 = 1杯咖啡
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       SLIDE 08 — BUSINESS MODEL
+  ============================================================ -->
+  <section class="slide" id="slide-8">
+    <div class="slide-headline">免费反思，付费蜕变</div>
+
+    <div class="pricing-grid" style="max-width:1500px;">
+      <!-- FREE -->
+      <div class="pricing-card">
+        <div class="pricing-tier" style="color:rgba(232,213,163,0.5);">FREE</div>
+        <div class="pricing-price" style="font-size:36px;color:rgba(232,213,163,0.7);">¥0</div>
+        <div style="height:1px;background:var(--border);margin:8px 0;"></div>
+        <ul class="pricing-features">
+          <li>3次 / 天</li>
+          <li>1种AI解读视角</li>
+          <li>基础牌义查询</li>
+          <li>7天历史记录</li>
+        </ul>
+      </div>
+
+      <!-- PREMIUM -->
+      <div class="pricing-card featured">
+        <div style="position:absolute;top:-14px;left:50%;transform:translateX(-50%);background:var(--amber);color:#0a0a0f;font-family:'Courier New',monospace;font-size:13px;padding:4px 20px;border-radius:999px;letter-spacing:2px;font-weight:bold;">RECOMMENDED</div>
+        <div class="pricing-tier" style="color:var(--amber);">PREMIUM</div>
+        <div class="pricing-price">¥25<span style="font-size:20px;color:rgba(232,213,163,0.6);">/月</span></div>
+        <div style="height:1px;background:rgba(251,191,36,0.3);margin:8px 0;"></div>
+        <ul class="pricing-features">
+          <li>无限次占卜</li>
+          <li>8种AI人格全解锁</li>
+          <li>命运数据库导出</li>
+          <li>专属牌组皮肤</li>
+          <li>优先客服支持</li>
+        </ul>
+      </div>
+
+      <!-- ENTERPRISE -->
+      <div class="pricing-card">
+        <div class="pricing-tier" style="color:var(--cyberblue);">ENTERPRISE</div>
+        <div class="pricing-price" style="font-size:28px;color:var(--cyberblue);">定制报价</div>
+        <div style="height:1px;background:rgba(125,211,252,0.2);margin:8px 0;"></div>
+        <ul class="pricing-features">
+          <li>B2B 白标 API</li>
+          <li>企业冥想/福利平台</li>
+          <li>团队管理后台</li>
+          <li>SLA 保障</li>
+        </ul>
+      </div>
+    </div>
+
+    <div style="display:flex;gap:60px;align-items:center;justify-content:center;margin-top:16px;">
+      <!-- Donut chart SVG -->
+      <div style="display:flex;flex-direction:column;align-items:center;gap:16px;">
+        <div style="font-family:'Courier New',monospace;font-size:14px;color:rgba(232,213,163,0.5);letter-spacing:2px;">营收构成</div>
+        <svg width="180" height="180" viewBox="0 0 180 180">
+          <!-- Subscription 60% = 216deg -->
+          <circle cx="90" cy="90" r="60" fill="none" stroke="#fbbf24" stroke-width="28"
+            stroke-dasharray="226 377" stroke-dashoffset="94" />
+          <!-- B2B 30% = 108deg -->
+          <circle cx="90" cy="90" r="60" fill="none" stroke="#7dd3fc" stroke-width="28"
+            stroke-dasharray="113 377" stroke-dashoffset="-132" />
+          <!-- Education 10% = 36deg -->
+          <circle cx="90" cy="90" r="60" fill="none" stroke="#a78bfa" stroke-width="28"
+            stroke-dasharray="38 377" stroke-dashoffset="-245" />
+          <circle cx="90" cy="90" r="46" fill="#0a0a0f"/>
+          <text x="90" y="88" text-anchor="middle" fill="#fbbf24" font-family="Courier New" font-size="16" font-weight="bold">LTV/CAC</text>
+          <text x="90" y="106" text-anchor="middle" fill="#fbbf24" font-family="Courier New" font-size="18" font-weight="bold">&gt;4×</text>
+        </svg>
+      </div>
+
+      <!-- Legend -->
+      <div style="display:flex;flex-direction:column;gap:12px;">
+        <div style="display:flex;align-items:center;gap:12px;">
+          <div style="width:14px;height:14px;background:var(--amber);border-radius:2px;"></div>
+          <span style="font-family:'Courier New',monospace;font-size:16px;color:var(--text);">订阅收入 60%</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:12px;">
+          <div style="width:14px;height:14px;background:var(--cyberblue);border-radius:2px;"></div>
+          <span style="font-family:'Courier New',monospace;font-size:16px;color:var(--text);">B2B API 30%</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:12px;">
+          <div style="width:14px;height:14px;background:var(--violet);border-radius:2px;"></div>
+          <span style="font-family:'Courier New',monospace;font-size:16px;color:var(--text);">教育授权 10%</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       SLIDE 09 — TRACTION
+  ============================================================ -->
+  <section class="slide" id="slide-9">
+    <div class="hex-bg"></div>
+    <div style="position:relative;z-index:1;width:100%;display:flex;flex-direction:column;align-items:center;gap:24px;">
+      <div class="slide-headline">已构建 · 已测试 · 被喜爱</div>
+
+      <div class="metric-pills">
+        <div class="metric-pill" style="border-color:rgba(251,191,36,0.4);">
+          <div class="metric-number" style="color:var(--amber);">500+</div>
+          <div class="metric-label">Beta 用户</div>
+        </div>
+        <div class="metric-pill" style="border-color:rgba(52,211,153,0.4);">
+          <div class="metric-number" style="color:var(--green);">67%</div>
+          <div class="metric-label">Day-7 留存率</div>
+        </div>
+        <div class="metric-pill" style="border-color:rgba(125,211,252,0.4);">
+          <div class="metric-number" style="color:var(--cyberblue);">4.2次</div>
+          <div class="metric-label">人均日均使用</div>
+        </div>
+        <div class="metric-pill" style="border-color:rgba(167,139,250,0.4);">
+          <div class="metric-number" style="color:var(--violet);">38%</div>
+          <div class="metric-label">PWA 安装率</div>
+        </div>
+      </div>
+
+      <div class="progress-bar-wrap">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <span style="font-family:'Courier New',monospace;font-size:16px;color:rgba(232,213,163,0.6);">IDEA</span>
+          <span style="font-family:'Courier New',monospace;font-size:18px;color:var(--amber);letter-spacing:3px;">90天 · 想法到内测</span>
+          <span style="font-family:'Courier New',monospace;font-size:16px;color:rgba(52,211,153,0.8);">BETA ✓</span>
+        </div>
+        <div class="progress-bar-track">
+          <div class="progress-bar-fill" style="width:100%;"></div>
+        </div>
+        <div style="display:flex;justify-content:space-between;">
+          <span style="font-size:13px;font-family:'Courier New',monospace;color:rgba(232,213,163,0.3);">Day 0</span>
+          <span style="font-size:13px;font-family:'Courier New',monospace;color:rgba(232,213,163,0.3);">Day 90</span>
+        </div>
+      </div>
+
+      <div class="traction-quote">
+        「第一次用塔罗，不是为了算命，<br>而是真的想通了一件事。」
+        <div style="font-size:18px;color:rgba(251,191,36,0.5);margin-top:12px;font-style:normal;font-family:'Courier New',monospace;letter-spacing:2px;">— 测试用户，北京</div>
+      </div>
+
+      <div style="font-size:14px;color:rgba(232,213,163,0.3);font-style:italic;">
+        *(数据来自内测阶段，仅供参考)*
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       SLIDE 10 — ROADMAP
+  ============================================================ -->
+  <section class="slide" id="slide-10">
+    <div class="slide-headline">从个人副项目到全球神谕</div>
+
+    <div class="timeline-wrap" style="max-width:1700px;width:100%;">
+      <div class="timeline-line"></div>
+
+      <!-- Q3 2025 — NOW -->
+      <div class="milestone" style="left:calc(12.5% - 140px);">
+        <div class="milestone-dot current" style="left:50%;transform:translateX(-50%);position:relative;margin:auto;"></div>
+        <div class="milestone-content above" style="bottom:auto;top:-200px;position:absolute;left:50%;transform:translateX(-50%);">
+          <div class="milestone-quarter" style="color:var(--amber);">Q3 2025<span class="cursor-blink" style="width:2px;height:0.9em;"></span></div>
+          <div style="font-family:'Courier New',monospace;font-size:13px;color:var(--amber);letter-spacing:2px;margin-bottom:8px;">NOW</div>
+          <ul class="milestone-features">
+            <li>PWA 核心功能</li>
+            <li>DeepSeek 接入</li>
+            <li>6步仪式 UX</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Q4 2025 -->
+      <div class="milestone" style="left:calc(37.5% - 140px);">
+        <div class="milestone-dot" style="position:relative;left:50%;transform:translateX(-50%);margin:auto;"></div>
+        <div class="milestone-content below" style="top:24px;position:absolute;left:50%;transform:translateX(-50%);">
+          <div class="milestone-quarter" style="color:var(--cyberblue);">Q4 2025</div>
+          <ul class="milestone-features">
+            <li>社交分享功能</li>
+            <li>社区讨论版</li>
+            <li>微信小程序</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Q1 2026 -->
+      <div class="milestone" style="left:calc(62.5% - 140px);">
+        <div class="milestone-dot" style="position:relative;left:50%;transform:translateX(-50%);margin:auto;border-color:var(--violet);"></div>
+        <div class="milestone-content above" style="top:-190px;position:absolute;left:50%;transform:translateX(-50%);">
+          <div class="milestone-quarter" style="color:var(--violet);">Q1 2026</div>
+          <ul class="milestone-features">
+            <li>多语言 (EN/ES)</li>
+            <li>iOS/Android 封装</li>
+            <li>内容创作者计划</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Q2 2026 -->
+      <div class="milestone" style="left:calc(87.5% - 140px);">
+        <div class="milestone-dot" style="position:relative;left:50%;transform:translateX(-50%);margin:auto;border-color:var(--green);"></div>
+        <div class="milestone-content below" style="top:24px;position:absolute;left:50%;transform:translateX(-50%);">
+          <div class="milestone-quarter" style="color:var(--green);">Q2 2026</div>
+          <ul class="milestone-features">
+            <li>付费墙上线</li>
+            <li>B2B API 开放</li>
+            <li>首个企业客户</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div style="font-family:'Courier New',monospace;font-size:15px;color:rgba(251,191,36,0.4);letter-spacing:3px;margin-top:16px;">
+      ▶ CURRENTLY AT Q3 2025
+    </div>
+  </section>
+
+  <!-- ============================================================
+       SLIDE 11 — TEAM
+  ============================================================ -->
+  <section class="slide" id="slide-11">
+    <div class="slide-headline">一位开发者，无限好奇心</div>
+
+    <div class="team-layout" style="max-width:1500px;width:100%;">
+      <!-- Left: Avatar -->
+      <div class="avatar-wrapper">
+        <svg width="320" height="320" viewBox="0 0 320 320" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <!-- Background circle -->
+          <circle cx="160" cy="160" r="150" fill="rgba(251,191,36,0.04)" stroke="rgba(251,191,36,0.15)" stroke-width="1"/>
+          <!-- Body geometric -->
+          <rect x="110" y="220" width="100" height="80" rx="4" fill="rgba(125,211,252,0.1)" stroke="#7dd3fc" stroke-width="1.5"/>
+          <!-- Jacket lines -->
+          <line x1="160" y1="220" x2="140" y2="300" stroke="rgba(125,211,252,0.3)" stroke-width="1"/>
+          <line x1="160" y1="220" x2="180" y2="300" stroke="rgba(125,211,252,0.3)" stroke-width="1"/>
+          <!-- Head -->
+          <rect x="120" y="110" width="80" height="100" rx="16" fill="rgba(251,191,36,0.08)" stroke="#fbbf24" stroke-width="1.5"/>
+          <!-- Eyes -->
+          <rect x="133" y="140" width="20" height="12" rx="3" fill="rgba(125,211,252,0.8)"/>
+          <rect x="167" y="140" width="20" height="12" rx="3" fill="rgba(125,211,252,0.8)"/>
+          <!-- Eye shine -->
+          <rect x="147" y="142" width="4" height="4" rx="1" fill="#7dd3fc"/>
+          <rect x="181" y="142" width="4" height="4" rx="1" fill="#7dd3fc"/>
+          <!-- Mouth -->
+          <line x1="143" y1="172" x2="177" y2="172" stroke="rgba(251,191,36,0.6)" stroke-width="2" stroke-linecap="round"/>
+          <!-- Hair / Head top detail -->
+          <rect x="118" y="102" width="84" height="16" rx="8" fill="rgba(251,191,36,0.2)" stroke="rgba(251,191,36,0.4)" stroke-width="1"/>
+          <!-- Antenna -->
+          <line x1="160" y1="102" x2="160" y2="72" stroke="rgba(251,191,36,0.5)" stroke-width="1.5"/>
+          <circle cx="160" cy="68" r="6" fill="rgba(251,191,36,0.4)" stroke="#fbbf24" stroke-width="1"/>
+          <circle cx="160" cy="68" r="3" fill="var(--amber)" opacity="0.8"/>
+          <!-- Arms -->
+          <rect x="80" y="225" width="30" height="12" rx="6" fill="rgba(125,211,252,0.1)" stroke="#7dd3fc" stroke-width="1"/>
+          <rect x="210" y="225" width="30" height="12" rx="6" fill="rgba(125,211,252,0.1)" stroke="#7dd3fc" stroke-width="1"/>
+          <!-- Circuit lines decoration -->
+          <line x1="60" y1="160" x2="100" y2="160" stroke="rgba(251,191,36,0.15)" stroke-width="1"/>
+          <line x1="60" y1="160" x2="60" y2="200" stroke="rgba(251,191,36,0.15)" stroke-width="1"/>
+          <circle cx="60" cy="200" r="3" fill="rgba(251,191,36,0.3)"/>
+          <line x1="220" y1="160" x2="260" y2="160" stroke="rgba(125,211,252,0.15)" stroke-width="1"/>
+          <line x1="260" y1="160" x2="260" y2="120" stroke="rgba(125,211,252,0.15)" stroke-width="1"/>
+          <circle cx="260" cy="120" r="3" fill="rgba(125,211,252,0.3)"/>
+          <!-- Stars around -->
+          <text x="50" y="90" fill="rgba(251,191,36,0.3)" font-size="16">✦</text>
+          <text x="248" y="240" fill="rgba(125,211,252,0.3)" font-size="16">✦</text>
+          <text x="70" y="280" fill="rgba(167,139,250,0.3)" font-size="12">✦</text>
+          <text x="240" y="80" fill="rgba(251,191,36,0.2)" font-size="12">✦</text>
+        </svg>
+        <div style="font-family:'Courier New',monospace;font-size:14px;color:rgba(251,191,36,0.4);letter-spacing:3px;">[创始人姓名]</div>
+      </div>
+
+      <!-- Right: Terminal -->
+      <div style="display:flex;flex-direction:column;gap:32px;">
+        <div class="terminal-box">
+          <div class="terminal-title-bar">
+            <div class="terminal-dot" style="background:#ef4444;"></div>
+            <div class="terminal-dot" style="background:#fbbf24;"></div>
+            <div class="terminal-dot" style="background:#34d399;"></div>
+            <span style="font-size:14px;color:rgba(232,213,163,0.4);margin-left:12px;letter-spacing:2px;">PROFILE.SH</span>
+          </div>
+          <div class="terminal-line">
+            <span class="terminal-prompt">›</span>
+            <span class="terminal-key">education:</span>
+            <span class="terminal-val">[大学名称] 计算机科学</span>
+          </div>
+          <div class="terminal-line">
+            <span class="terminal-prompt">›</span>
+            <span class="terminal-key">shipped:&nbsp;&nbsp;</span>
+            <span class="terminal-val" style="color:var(--amber);">TAROT TERMINAL · Japan Otaku Map</span>
+          </div>
+          <div class="terminal-line">
+            <span class="terminal-prompt">›</span>
+            <span class="terminal-key">skills:&nbsp;&nbsp;&nbsp;</span>
+            <span class="terminal-val">Vanilla JS · Python · AI Integration · UX Design</span>
+          </div>
+          <div class="terminal-line">
+            <span class="terminal-prompt">›</span>
+            <span class="terminal-key">status:&nbsp;&nbsp;&nbsp;</span>
+            <span class="terminal-val" style="color:var(--green);">BUILDING IN PUBLIC<span class="cursor-blink"></span></span>
+          </div>
+        </div>
+
+        <div style="font-family:'Noto Sans SC',sans-serif;font-size:26px;color:var(--amber);font-style:italic;line-height:1.7;padding:24px;border-left:3px solid rgba(251,191,36,0.3);">
+          「我做这个是因为我就是那个<br>在深夜问朋友"我该怎么办"的人」
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       SLIDE 12 — CTA / ASK
+  ============================================================ -->
+  <section class="slide" id="slide-12">
+    <!-- Tarot card watermark -->
+    <div class="tarot-watermark">
+      <svg width="200" height="360" viewBox="0 0 200 360" fill="none" opacity="0.06">
+        <rect x="10" y="10" width="180" height="340" rx="12" stroke="#fbbf24" stroke-width="2"/>
+        <rect x="22" y="22" width="156" height="316" rx="8" stroke="#fbbf24" stroke-width="1"/>
+        <circle cx="100" cy="160" r="60" stroke="#fbbf24" stroke-width="1.5"/>
+        <circle cx="100" cy="160" r="30" stroke="#fbbf24" stroke-width="1"/>
+        <line x1="100" y1="80" x2="100" y2="240" stroke="#fbbf24" stroke-width="1"/>
+        <line x1="20" y1="160" x2="180" y2="160" stroke="#fbbf24" stroke-width="1"/>
+        <text x="100" y="320" text-anchor="middle" fill="#fbbf24" font-family="Courier New" font-size="18">THE WORLD</text>
+      </svg>
+    </div>
+
+    <div style="position:relative;z-index:1;width:100%;display:flex;flex-direction:column;align-items:center;gap:24px;">
+      <div class="slide-headline">抽出你的牌，加入神谕</div>
+
+      <div class="cta-layout" style="max-width:1400px;width:100%;">
+        <!-- QR Code -->
+        <div class="qr-wrapper">
+          <div class="qr-frame">
+            <svg width="248" height="248" viewBox="0 0 248 248" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <!-- QR outer corners -->
+              <rect x="4" y="4" width="72" height="72" rx="4" stroke="#7dd3fc" stroke-width="2" fill="rgba(125,211,252,0.06)"/>
+              <rect x="12" y="12" width="56" height="56" rx="2" fill="rgba(125,211,252,0.1)"/>
+              <rect x="20" y="20" width="40" height="40" rx="1" fill="rgba(125,211,252,0.2)"/>
+
+              <rect x="172" y="4" width="72" height="72" rx="4" stroke="#7dd3fc" stroke-width="2" fill="rgba(125,211,252,0.06)"/>
+              <rect x="180" y="12" width="56" height="56" rx="2" fill="rgba(125,211,252,0.1)"/>
+              <rect x="188" y="20" width="40" height="40" rx="1" fill="rgba(125,211,252,0.2)"/>
+
+              <rect x="4" y="172" width="72" height="72" rx="4" stroke="#7dd3fc" stroke-width="2" fill="rgba(125,211,252,0.06)"/>
+              <rect x="12" y="180" width="56" height="56" rx="2" fill="rgba(125,211,252,0.1)"/>
+              <rect x="20" y="188" width="40" height="40" rx="1" fill="rgba(125,211,252,0.2)"/>
+
+              <!-- QR data pattern (decorative) -->
+              <rect x="88" y="8" width="8" height="8" fill="rgba(125,211,252,0.4)" rx="1"/>
+              <rect x="104" y="8" width="8" height="8" fill="rgba(125,211,252,0.4)" rx="1"/>
+              <rect x="120" y="8" width="8" height="8" fill="rgba(125,211,252,0.4)" rx="1"/>
+              <rect x="136" y="8" width="8" height="8" fill="rgba(125,211,252,0.2)" rx="1"/>
+              <rect x="152" y="8" width="8" height="8" fill="rgba(125,211,252,0.5)" rx="1"/>
+
+              <rect x="88" y="24" width="8" height="8" fill="rgba(125,211,252,0.2)" rx="1"/>
+              <rect x="104" y="24" width="8" height="8" fill="rgba(125,211,252,0.5)" rx="1"/>
+              <rect x="136" y="24" width="8" height="8" fill="rgba(125,211,252,0.4)" rx="1"/>
+              <rect x="152" y="24" width="8" height="8" fill="rgba(125,211,252,0.2)" rx="1"/>
+
+              <rect x="88" y="88" width="8" height="8" fill="rgba(125,211,252,0.5)" rx="1"/>
+              <rect x="104" y="88" width="8" height="8" fill="rgba(125,211,252,0.2)" rx="1"/>
+              <rect x="120" y="88" width="8" height="8" fill="rgba(125,211,252,0.5)" rx="1"/>
+              <rect x="136" y="88" width="8" height="8" fill="rgba(125,211,252,0.3)" rx="1"/>
+              <rect x="152" y="88" width="8" height="8" fill="rgba(125,211,252,0.4)" rx="1"/>
+              <rect x="172" y="88" width="8" height="8" fill="rgba(125,211,252,0.2)" rx="1"/>
+              <rect x="188" y="88" width="8" height="8" fill="rgba(125,211,252,0.5)" rx="1"/>
+              <rect x="204" y="88" width="8" height="8" fill="rgba(125,211,252,0.3)" rx="1"/>
+              <rect x="228" y="88" width="8" height="8" fill="rgba(125,211,252,0.4)" rx="1"/>
+
+              <!-- Center tarot star -->
+              <text x="124" y="145" text-anchor="middle" fill="rgba(251,191,36,0.5)" font-size="40">☽</text>
+              <text x="124" y="180" text-anchor="middle" fill="rgba(251,191,36,0.3)" font-family="Courier New" font-size="10" letter-spacing="2">SCAN ME</text>
+
+              <!-- More data blocks -->
+              <rect x="88" y="172" width="8" height="8" fill="rgba(125,211,252,0.4)" rx="1"/>
+              <rect x="104" y="172" width="8" height="8" fill="rgba(125,211,252,0.2)" rx="1"/>
+              <rect x="120" y="172" width="8" height="8" fill="rgba(125,211,252,0.5)" rx="1"/>
+              <rect x="88" y="188" width="8" height="8" fill="rgba(125,211,252,0.2)" rx="1"/>
+              <rect x="120" y="188" width="8" height="8" fill="rgba(125,211,252,0.4)" rx="1"/>
+              <rect x="136" y="188" width="8" height="8" fill="rgba(125,211,252,0.3)" rx="1"/>
+
+              <rect x="172" y="172" width="8" height="8" fill="rgba(125,211,252,0.5)" rx="1"/>
+              <rect x="188" y="172" width="8" height="8" fill="rgba(125,211,252,0.2)" rx="1"/>
+              <rect x="204" y="172" width="8" height="8" fill="rgba(125,211,252,0.4)" rx="1"/>
+              <rect x="228" y="172" width="8" height="8" fill="rgba(125,211,252,0.3)" rx="1"/>
+              <rect x="172" y="188" width="8" height="8" fill="rgba(125,211,252,0.3)" rx="1"/>
+              <rect x="204" y="188" width="8" height="8" fill="rgba(125,211,252,0.5)" rx="1"/>
+              <rect x="228" y="204" width="8" height="8" fill="rgba(125,211,252,0.4)" rx="1"/>
+              <rect x="172" y="204" width="8" height="8" fill="rgba(125,211,252,0.2)" rx="1"/>
+            </svg>
+          </div>
+          <div style="font-family:'Courier New',monospace;font-size:16px;color:rgba(232,213,163,0.5);letter-spacing:3px;">扫码体验 BETA</div>
+        </div>
+
+        <!-- Ask section -->
+        <div class="ask-section">
+          <div class="ask-label">我们在寻找：</div>
+          <ul class="ask-list">
+            <li>种子轮投资 — ¥50万-200万 Pre-Seed</li>
+            <li>产品导师 — 消费级 App 经验</li>
+            <li>早期用户 — 免费 Premium 1年</li>
+            <li>合作伙伴 — 内容/流量/渠道</li>
+          </ul>
+
+          <div style="margin-top:24px;padding:20px 24px;background:rgba(251,191,36,0.06);border:1px solid rgba(251,191,36,0.2);border-radius:8px;">
+            <div style="font-family:'Courier New',monospace;font-size:15px;color:rgba(251,191,36,0.6);letter-spacing:2px;margin-bottom:8px;">CONTACT</div>
+            <div style="font-family:'Courier New',monospace;font-size:18px;color:var(--text);">hello@tarot-terminal.app</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="closing-quote">
+        「命运不是被预测的。它是被理解的。」
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<!-- Slide counter -->
+<div class="counter" id="counter">01 / 12</div>
+
+<script>
+  // ============================================================
+  // Particle Canvas
+  // ============================================================
+  const canvas = document.getElementById('particles');
+  const ctx = canvas.getContext('2d');
+  canvas.width = 1920;
+  canvas.height = 1080;
+
+  const particles = [];
+  const connections = [];
+  const PARTICLE_COUNT = 120;
+
+  for (let i = 0; i < PARTICLE_COUNT; i++) {
+    particles.push({
+      x: Math.random() * 1920,
+      y: Math.random() * 1080,
+      vx: (Math.random() - 0.5) * 0.3,
+      vy: (Math.random() - 0.5) * 0.3,
+      r: Math.random() * 2 + 0.5,
+      alpha: Math.random() * 0.6 + 0.2,
+    });
+  }
+
+  function drawParticles() {
+    ctx.clearRect(0, 0, 1920, 1080);
+
+    // Draw connections
+    for (let i = 0; i < particles.length; i++) {
+      for (let j = i + 1; j < particles.length; j++) {
+        const dx = particles[i].x - particles[j].x;
+        const dy = particles[i].y - particles[j].y;
+        const dist = Math.sqrt(dx * dx + dy * dy);
+        if (dist < 180) {
+          ctx.beginPath();
+          ctx.strokeStyle = `rgba(251,191,36,${0.06 * (1 - dist / 180)})`;
+          ctx.lineWidth = 0.5;
+          ctx.moveTo(particles[i].x, particles[i].y);
+          ctx.lineTo(particles[j].x, particles[j].y);
+          ctx.stroke();
+        }
+      }
+    }
+
+    // Draw particles
+    particles.forEach(p => {
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(251,191,36,${p.alpha})`;
+      ctx.fill();
+
+      p.x += p.vx;
+      p.y += p.vy;
+
+      if (p.x < 0) p.x = 1920;
+      if (p.x > 1920) p.x = 0;
+      if (p.y < 0) p.y = 1080;
+      if (p.y > 1080) p.y = 0;
+    });
+
+    requestAnimationFrame(drawParticles);
+  }
+
+  drawParticles();
+
+  // ============================================================
+  // Slide Navigation
+  // ============================================================
+  let currentSlide = 1;
+  const totalSlides = 12;
+
+  function goToSlide(n) {
+    if (n < 1 || n > totalSlides) return;
+    const current = document.querySelector('.slide.active');
+    if (current) current.classList.remove('active');
+    currentSlide = n;
+    document.getElementById(`slide-${n}`).classList.add('active');
+    document.getElementById('counter').textContent =
+      String(n).padStart(2, '0') + ' / ' + String(totalSlides).padStart(2, '0');
+  }
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown') goToSlide(currentSlide + 1);
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') goToSlide(currentSlide - 1);
+  });
+
+  // Touch/click navigation
+  let touchStartX = 0;
+  document.addEventListener('touchstart', e => { touchStartX = e.touches[0].clientX; });
+  document.addEventListener('touchend', e => {
+    const dx = e.changedTouches[0].clientX - touchStartX;
+    if (dx < -50) goToSlide(currentSlide + 1);
+    if (dx > 50) goToSlide(currentSlide - 1);
+  });
+
+  // Click right half to advance, left half to go back
+  document.addEventListener('click', e => {
+    if (e.clientX > window.innerWidth / 2) goToSlide(currentSlide + 1);
+    else goToSlide(currentSlide - 1);
+  });
+</script>
+</body>
+</html>
